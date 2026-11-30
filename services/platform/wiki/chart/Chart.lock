@@ -1,0 +1,9 @@
+dependencies:
+- name: wiki
+  repository: oci://ghcr.io/requarks/charts
+  version: 3.7.0
+- name: cold-start
+  repository: file://../../../../charts/cold-start
+  version: 0.1.0
+digest: sha256:7508f9cf98982763e9e0ebec12fcbee7e84da73c5cb95cdefbf7648c3f05635b
+generated: "2026-11-30T21:29:06.010864+01:00"

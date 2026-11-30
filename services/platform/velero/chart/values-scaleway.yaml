@@ -240,6 +240,24 @@ velero:
           matchLabels:
             app.kubernetes.io/name: headscale
 
+    # CSI VolumeSnapshot of the wiki's Postgres volume: pages, assets, settings,
+    # login strategies and permission rules exist nowhere else. Restored on a
+    # fresh cluster by services/platform/wiki/restore, inside wiki-apps. Same
+    # period and TTL as authentik-data, for the same reasons (see above). The
+    # volume only: its passwords are in OpenBao.
+    wiki-data:
+      schedule: "40 */4 * * *"
+      template:
+        ttl: "1440h" # 60 days
+        storageLocation: default
+        includedNamespaces:
+          - wiki
+        includedResources:
+          - persistentvolumeclaims
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: postgresql
+
   # Chart ships resources: {} by default (its own commented-out example
   # suggests 500m/128Mi request, 1000m/512Mi limit — scaled down here
   # since this instance's backup scope is a handful of Secrets, not

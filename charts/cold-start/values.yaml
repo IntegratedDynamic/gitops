@@ -19,6 +19,10 @@ minReplicas: 0
 maxReplicas: 3
 # Seconds without traffic before scaling back down to minReplicas.
 scaledownPeriod: 60
+# Seconds after the ScaledObject is CREATED during which it does not scale to
+# zero. Unset (KEDA's default, 0): an app nobody visited yet is scaled down at
+# once, even in the middle of its first start.
+initialCooldownPeriod: ""
 # What scaling measures (see templates/interceptorroute.yaml for why it is the
 # request RATE and not concurrency). targetValue = requests/s per replica;
 # the app stays "active" until the window has drained, so window + the
@@ -27,6 +31,12 @@ requestRate:
   targetValue: 20
   window: 30s
   granularity: 1s
+# Additionally count requests IN FLIGHT, for an app that holds connections open
+# (websockets): an upgraded connection is one request for as long as it lasts, so
+# the request rate alone would scale the app to zero under an open session.
+# targetValue = concurrent requests per replica; empty = not measured.
+concurrency:
+  targetValue: ""
 
 # Served IMMEDIATELY while the app has no ready pod, instead of holding the
 # request. The request still counts toward scaling, so it is what wakes the

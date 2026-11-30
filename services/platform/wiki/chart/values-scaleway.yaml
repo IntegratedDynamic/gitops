@@ -1,0 +1,77 @@
+# Wiki.js 3. Values under `wiki:` are the upstream chart's (a dependency, see
+# Chart.yaml). Everything about the wiki itself (sites, login strategies, rules,
+# storage) is configured in its administration area and lives in the database:
+# see ../README.md.
+wiki:
+  config:
+    logFormat: json
+
+  # Read once, on the first start against an empty database. Without a password
+  # the chart's default account is admin@example.com / 12345678, on a public URL.
+  admin:
+    email: admin@staging.scalepack.fr
+    existingSecret: wiki-credentials
+    existingSecretPasswordKey: admin-password
+
+  # First-pass figures: an empty instance used ~270Mi (cgroup, local kind).
+  # Retune from `kubectl top pods -n wiki` once it holds content.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 320Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+  postgresql:
+    image:
+      tag: "18.7"
+    auth:
+      # Never left empty under ArgoCD: the chart would generate new passwords on
+      # every render, while the database keeps the ones it was initialised with.
+      existingSecret: wiki-credentials
+      secretKeys:
+        userPasswordKey: password
+        adminPasswordKey: postgres-password
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    # The chart's 3 s default: pg_isready missed shorter deadlines on a node under
+    # a cold start's CPU contention (seen live on authentik's PostgreSQL).
+    readinessProbe:
+      timeoutSeconds: 5
+    persistence:
+      size: 8Gi
+
+# Scale to zero when idle, wake on the first request (warm-up page meanwhile) --
+# charts/cold-start via KEDA's HTTP add-on, see services/platform/keda. Only the
+# wiki is scaled; its PostgreSQL stays up. The upstream chart always renders
+# spec.replicas, so ArgoCD is told to leave that field to KEDA (`scaledByKeda`,
+# infra repo's values-wiki.yaml). The HTTPRoute (sibling `gateway` chart) points
+# at the interceptor when coldStart.enabled is set there too.
+#
+# AT ZERO NOTHING RUNS in the wiki: scheduled jobs (storage synchronisation
+# included) wait for the next visit. And an API client from outside the cluster
+# gets the warm-up page, not an answer, while it starts.
+coldStart:
+  enabled: true
+  hostname: docs.staging.scalepack.fr
+  service: wiki
+  port: 80
+  targetName: wiki
+  minReplicas: 0
+  maxReplicas: 1
+  # A reader pauses on a page far longer than a minute: don't flap.
+  scaledownPeriod: 1800
+  # Let the first start (database migrations, admin account) finish.
+  initialCooldownPeriod: 600
+  # Live collaborative editing is a websocket: without this the wiki is stopped
+  # under an editor who made no other request for `scaledownPeriod` (reproduced
+  # on kind with the admin log stream socket: closed after 62 s at a 30 s
+  # period without it, still open after 150 s with it).
+  concurrency:
+    targetValue: 100
