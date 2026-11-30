@@ -65,8 +65,8 @@ serviceMonitor:
 sts:
   enabled: true
   releasesURL: https://github.com/fredrikekre/headscale-sts/releases/download
-  # The tag, the commit it points to and the Go version of its release build:
-  # tests/test_sts_provenance.py rebuilds from them and compares with sha256.
+  # The tag, the commit it points to and the Go version of its release build
+  # (what the sha256 below was audited against, see ../README.md).
   version: v0.2.0
   commit: 916abd9324cd97a6da4e04f31ab9cc4b8667b47b
   goVersion: go1.25.0
