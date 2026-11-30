@@ -1,0 +1,97 @@
+# Holds back everything else in this chart (ClusterIssuers, Gateway, and so the
+# Certificate cert-manager derives from it) until gateway/cert-restore is done.
+#
+# On a fresh cluster the previous certificate must be back BEFORE cert-manager
+# looks for it, or it orders a new one (Let's Encrypt: 5 identical certificates a
+# week). A wait between Applications does not guarantee that: a child Application
+# can read Healthy before its Job exists (reissued live, 2026-11-30). Sync waves
+# inside ONE Application do: ArgoCD starts the next wave once this Job is complete.
+#
+# Skipped with a self-signed issuer (kind): reissuing costs nothing there, and no
+# restore runs. If the restore never completes, this Job fails and the Gateway is
+# not created, on purpose; waitForCertRestore.enabled=false is the way out.
+{{- if and .Values.waitForCertRestore.enabled (ne .Values.activeClusterIssuer "selfsigned") }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: wait-cert-restore
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wait-cert-restore
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: wait-cert-restore
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: wait-cert-restore
+subjects:
+  - kind: ServiceAccount
+    name: wait-cert-restore
+    namespace: {{ .Values.namespace }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # A Job's spec is immutable: the name carries a hash of its settings.
+  name: wait-cert-restore-{{ toJson .Values.waitForCertRestore | sha256sum | trunc 8 }}
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: {{ .Values.waitForCertRestore.timeoutSeconds }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wait-cert-restore
+    spec:
+      serviceAccountName: wait-cert-restore
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The restore Job belongs to another Application: it may not exist yet.
+        - name: exists
+          image: {{ .Values.waitForCertRestore.image | quote }}
+          command: ["kubectl", "wait", "--for=create", "job/cert-restore", "--namespace={{ .Values.namespace }}", "--timeout={{ .Values.waitForCertRestore.timeoutSeconds }}s"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+      containers:
+        - name: complete
+          image: {{ .Values.waitForCertRestore.image | quote }}
+          command: ["kubectl", "wait", "--for=condition=complete", "job/cert-restore", "--namespace={{ .Values.namespace }}", "--timeout={{ .Values.waitForCertRestore.timeoutSeconds }}s"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+{{- end }}

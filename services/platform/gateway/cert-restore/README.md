@@ -15,6 +15,11 @@ not an ArgoCD PreSync hook (see `templates/job.yaml` for why that changed
 shows up, it gives up and lets this domain report Healthy with fresh/empty
 state rather than blocking forever.
 
+That Terraform-level wait alone does not order the restore before the
+certificate (a new one was ordered on 2026-11-30 while the restore was still
+running). `gateway-config` therefore waits for this chart's Job itself, in an
+early sync wave (`../config/templates/wait-cert-restore.yaml`).
+
 The script waits for Velero's first sync of the bucket to finish
 (`BackupStorageLocation` `Available` + `lastSyncedTime`), then restores, by name,
 the newest `Completed` backup of the schedule by `status.startTimestamp`. So "no
