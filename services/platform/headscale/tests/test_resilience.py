@@ -21,7 +21,10 @@ def mint(toolbox, issuer):
 
 
 def sts_up(toolbox):
-    return lib.wait_for(lambda: toolbox.curl("/sts/healthz")[0] == 200, "headscale-sts")
+    """Waits for headscale-sts to answer, then for the next second: it refuses
+    tokens issued before it started, and a token's `iat` is truncated to the second."""
+    lib.wait_for(lambda: toolbox.curl("/sts/healthz")[0] == 200, "headscale-sts")
+    time.sleep(1)
 
 
 def test_control_connections_stay_open(cluster, member):
@@ -78,7 +81,7 @@ def test_a_binary_with_the_wrong_checksum_never_runs(cluster, toolbox):
     sts_up(toolbox)
 
 
-def test_headscale_does_not_start_without_its_identity_provider(cluster):
+def test_headscale_does_not_start_without_its_identity_provider(cluster, toolbox):
     """Deliberate: it restarts until authentik answers instead of running without
     SSO logins until the next restart."""
     try:
@@ -98,3 +101,5 @@ def test_headscale_does_not_start_without_its_identity_provider(cluster):
         # A StatefulSet does not replace a pod that never became ready by itself.
         cluster.kubectl("-n", "headscale", "delete", "pod", "headscale-0", "--wait=true")
         cluster.wait_headscale()
+    # Leave headscale-sts usable: the pod is ready before its token service is.
+    sts_up(toolbox)
