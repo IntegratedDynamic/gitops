@@ -50,12 +50,13 @@ acmeEmail: nicolas.brieussel@gmail.com
 # namespace (same Scaleway DNS credentials external-dns already uses).
 scalewayCredentialsSecretName: scaleway-dns-credentials
 
-
 # The ACME account key + wildcardCertSecretName above are restored from the
-# latest Velero backup BEFORE this chart's own ClusterIssuers/Gateway get
-# created on a fresh cluster -- extracted (2026-08-27) into its own domain,
-# services/platform/gateway/cert-restore (infra repo's
-# 10-cluster/scaleway/platform-apps/values-restore.yaml), gated via a real
-# Terraform-enforced wait (module.wait_restore_healthy, argocd.tf) instead
-# of an ArgoCD PreSync hook on this chart. See that chart's own
-# templates/job.yaml for the full history.
+# latest Velero backup by services/platform/gateway/cert-restore. This chart
+# creates nothing else until that restore Job is complete (templates/
+# wait-cert-restore.yaml). Disable it together with cert-restore's own
+# `enabled`, otherwise it waits for a Job that never comes.
+waitForCertRestore:
+  enabled: true
+  image: alpine/kubectl:1.35.3
+  # Longer than the restore's own budget (~25 min waiting for Velero + the restore).
+  timeoutSeconds: 2100
