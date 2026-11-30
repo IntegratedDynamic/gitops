@@ -13,38 +13,16 @@ not an ArgoCD PreSync hook (see `templates/job.yaml` for why that changed
 2026-08-27). The restore script's own budget (`templates/configmap.yaml`,
 ~25 minutes) is designed to fail *open*, not closed — if no backup ever
 shows up, it gives up and lets this domain report Healthy with fresh/empty
-state rather than blocking forever. That's correct once the schedule has
-actual history behind it.
+state rather than blocking forever.
 
-It is **not** correct on the very first deploy of a brand-new schedule: a
-`Schedule` object only creates its first `Backup` on its next cron tick (up
-to an hour away for an hourly schedule), so a fresh chart/schedule has
-*zero* backup history for the entire time this hook is willing to wait —
-every sync pays the full budget for nothing, every time, until the first
-backup actually lands. This isn't a failure exactly (the hook does
-eventually give up and proceed), but it turns every rebuild into a
-25-minute wait for no reason.
+The script waits for Velero's first sync of the bucket to finish
+(`BackupStorageLocation` `Available` + `lastSyncedTime`), then restores, by name,
+the newest `Completed` backup of the schedule by `status.startTimestamp`. So "no
+backup yet" (synced, nothing there: exits at once) is told apart from "not synced
+yet" (keeps waiting).
 
-The fix (2026-08-14, mirrors `services/platform/openbao/init`'s own
-`restore.enabled` gate): this chart's values expose an `enabled` boolean
-gating **all four** of its templates (`serviceaccount`, `configmap`, `job`,
-`rbac`) as a chart-wide no-op when `false`. Rule of thumb for setting it:
-
-- **`false`** — a schedule/chart with no backup history yet (its very
-  first deploy, or right after being added). Skip the hook entirely; there
-  is nothing to restore anyway, and skipping avoids the wasted wait.
-- **`true`** — a schedule that's been running long enough to have real
-  backups. `enabled` here defaults `true` for exactly this reason
-  (confirmed live across multiple real cluster rebuilds); a fresh
-  `grafana-restore`-style hook should start `false` and flip to `true`
-  once `kubectl get backup -n velero -l velero.io/schedule-name=<name>`
-  shows at least one.
-
-There is no automatic way to tell "no backup yet" apart from "backup
-exists but Velero hasn't synced it into this cluster yet" from inside the
-restore script alone — that's the real chicken-and-egg, and the `enabled`
-toggle is the deliberately simple manual answer to it (a proper fix would
-need the hook to distinguish those two cases itself; not built yet).
+`enabled: false` still makes the whole chart a no-op, for a deliberate fresh
+start.
 
 ## Manually triggering a backup for cert-restore
 

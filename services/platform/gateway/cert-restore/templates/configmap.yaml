@@ -23,39 +23,44 @@ data:
     # mechanism exists to prevent. Now "already exists" only skips the
     # CREATE step, never the WAIT.
     if ! kubectl get restore cert-secrets-restore -n velero >/dev/null 2>&1; then
-      # Wait for a completed backup to sync from the schedule. Velero's own
-      # controller re-syncs Backup objects from the bucket into the cluster on
-      # a timer (velero/chart's values-scaleway.yaml sets backupSyncPeriod:
-      # 10s) — on a fresh cluster that sync hasn't necessarily happened yet,
-      # and a Restore created before it has fails validation permanently
-      # (Velero does not retry a FailedValidation restore).
+      # Wait for Velero's FIRST SYNC of the bucket to finish
+      # (BackupStorageLocation Available + lastSyncedTime). Backup objects appear
+      # one by one on a fresh cluster: restoring as soon as one is there picks the
+      # newest of a partial list (a 6-day-old Grafana restored live, 2026-11-30).
       #
-      # Budget ~25 min, not ~10: this exits 0 (success) on timeout by
-      # design — a genuinely-empty-bucket first boot shouldn't block this
-      # domain's own health-wait forever. There's no retry-based recovery
-      # from that: once cert-manager issues a fresh cert off the back of
-      # it, the ACME order already happened, and existingResourcePolicy is
-      # deliberately left at its safe default (skip-if-exists, see git
-      # history) — so even a later sync that *does* find a backup will
-      # just skip a Secret that's already there. A too-short budget can't
-      # tell "genuinely no backup yet" (the real first-ever bootstrap case
-      # this fallback is for) apart from "there IS one, the rest of the
-      # OpenBao → ESO → Velero credential chain just hasn't finished yet"
-      # (confirmed live: a cold boot took ~15 min end to end before Velero
-      # even had working credentials to sync anything).
+      # Budget ~25 min, exits 0 (success) on timeout by design. There is
+      # no retry-based recovery from giving up too early: once cert-manager issues
+      # a fresh cert the ACME order already happened, and a later restore skips a
+      # Secret that exists. A cold boot took ~15 min end to end before Velero even
+      # had working credentials (confirmed live), hence the long budget.
       i=0
       while true; do
-        if kubectl get backup -n velero -l "velero.io/schedule-name=${SCHEDULE_NAME}" --no-headers 2>/dev/null | grep -q .; then
+        phase=$(kubectl get backupstoragelocation default -n velero -o jsonpath='{.status.phase}' 2>/dev/null || true)
+        synced=$(kubectl get backupstoragelocation default -n velero -o jsonpath='{.status.lastSyncedTime}' 2>/dev/null || true)
+        if [ "${phase}" = "Available" ] && [ -n "${synced}" ]; then
           break
         fi
         i=$((i + 1))
         if [ "$i" -gt 150 ]; then
-          echo "No backup synced from schedule ${SCHEDULE_NAME} after budget — leaving cert-manager/gateway empty for a fresh issuance."
+          echo "Velero has not synced the bucket after budget — leaving cert-manager/gateway empty for a fresh issuance."
           exit 0
         fi
-        echo "waiting for a backup from schedule ${SCHEDULE_NAME} to sync..."
+        echo "waiting for Velero to finish its first sync of the bucket (phase='${phase}')..."
         sleep 10
       done
+
+      # The newest Completed backup of the schedule, by the date it was
+      # TAKEN (status.startTimestamp). Named explicitly: Velero's own
+      # `scheduleName` picks among whatever is visible at that instant. Listed into
+      # a variable first: a failed call must stop here, not read as "no backup".
+      LIST=$(kubectl get backups.velero.io -n velero -l "velero.io/schedule-name=${SCHEDULE_NAME}" \
+        -o jsonpath='{range .items[?(@.status.phase=="Completed")]}{.status.startTimestamp}{" "}{.metadata.name}{" "}{.status.csiVolumeSnapshotsCompleted}{"\n"}{end}')
+      BACKUP=$(echo "${LIST}" | sort | tail -1 | cut -d' ' -f2)
+      if [ -z "${BACKUP}" ]; then
+        echo "No backup of schedule ${SCHEDULE_NAME} to restore (the bucket was synced) — leaving cert-manager/gateway empty for a fresh issuance."
+        exit 0
+      fi
+      echo "Restoring from backup ${BACKUP}"
 
       # Build the namespace list as JSON — sidesteps YAML's indentation
       # sensitivity entirely (kubectl accepts JSON as valid manifest input).
@@ -76,7 +81,7 @@ data:
           "namespace": "velero"
         },
         "spec": {
-          "scheduleName": "${SCHEDULE_NAME}",
+          "backupName": "${BACKUP}",
           "includedNamespaces": ${NS_JSON},
           "includedResources": ["secrets"]
         }

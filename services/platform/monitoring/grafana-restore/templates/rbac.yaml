@@ -16,6 +16,9 @@ rules:
   - apiGroups: ["velero.io"]
     resources: ["restores"]
     verbs: ["get", "create"]
+  - apiGroups: ["velero.io"]
+    resources: ["backupstoragelocations"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

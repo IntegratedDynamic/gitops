@@ -18,7 +18,8 @@ is generated from the same idea as `services/platform/monitoring/grafana-restore
    `Available` + `lastSyncedTime`), instead of a fixed budget, so "no backup" is told
    from "not synced yet". If Velero never gets there it fails, it does not guess.
 3. **Restores an explicit backup**: the newest `Completed` backup of the schedule
-   that holds a snapshot for **every** PVC in `pvcs`. Not `scheduleName` ("latest
+   (by `status.startTimestamp`, when it was taken) that holds a snapshot for
+   **every** PVC in `pvcs`. Not `scheduleName` ("latest
    successful"): on a fresh cluster the schedule's first backup can be of an empty
    namespace and would be the latest.
 4. **Checks each restored PVC points at a `VolumeSnapshot`**, and fails otherwise
