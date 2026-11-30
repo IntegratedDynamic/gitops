@@ -70,9 +70,15 @@ data:
       done
 
       # 3. Newest Completed backup of the schedule that holds a snapshot per PVC.
-      BACKUP=$(kubectl get backups.velero.io -n "${VELERO_NS}" -l "velero.io/schedule-name=${SCHEDULE_NAME}" \
-        -o jsonpath='{range .items[?(@.status.phase=="Completed")]}{.metadata.creationTimestamp}{" "}{.metadata.name}{" "}{.status.csiVolumeSnapshotsCompleted}{"\n"}{end}' \
-        | awk -v n="${EXPECTED}" '$3 + 0 >= n { print $1, $2 }' | sort | tail -1 | cut -d' ' -f2)
+      # "Newest" is when the backup was TAKEN (status.startTimestamp). NOT
+      # metadata.creationTimestamp: on a fresh cluster that is when the object was
+      # synced from the bucket, in no particular order (old data restored live,
+      # 2026-11-26 and 2026-11-30).
+      # Listed into a variable first: a failed call must stop here (set -e), not
+      # read as "no backup".
+      LIST=$(kubectl get backups.velero.io -n "${VELERO_NS}" -l "velero.io/schedule-name=${SCHEDULE_NAME}" \
+        -o jsonpath='{range .items[?(@.status.phase=="Completed")]}{.status.startTimestamp}{" "}{.metadata.name}{" "}{.status.csiVolumeSnapshotsCompleted}{"\n"}{end}')
+      BACKUP=$(echo "${LIST}" | awk -v n="${EXPECTED}" '$3 + 0 >= n { print $1, $2 }' | sort | tail -1 | cut -d' ' -f2)
       if [ -z "${BACKUP}" ]; then
         echo "No backup of schedule ${SCHEDULE_NAME} holds a snapshot for all ${EXPECTED} PVC(s) (the bucket was synced): first start, nothing to restore. The workload starts on empty volumes."
         exit 0
