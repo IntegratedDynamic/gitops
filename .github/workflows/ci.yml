@@ -30,3 +30,42 @@ jobs:
 
       - name: Render bootstrap chart (scaleway)
         run: helm template boot bootstrap/ --set env=scaleway --set revision=main
+
+  # ── headscale ──────────────────────────────────────────────────────────────
+  headscale:
+    name: headscale charts and policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: "latest"
+
+      - name: Lint the server and its routes
+        run: |
+          helm lint services/platform/headscale/chart
+          helm lint services/platform/headscale/gateway
+
+      - name: Lint the volume restore
+        run: |
+          helm dependency build services/platform/headscale/restore
+          helm lint services/platform/headscale/restore
+
+      # headscale's own check, with the version and configuration the chart
+      # deploys, against an empty database. It proves the policy is valid, not
+      # what it allows.
+      - name: Check the access policy
+        run: |
+          chart=services/platform/headscale/chart
+          mkdir -p "$RUNNER_TEMP/headscale"
+          helm template headscale "$chart" -s templates/configmap.yaml >"$RUNNER_TEMP/configmap.yaml"
+          for file in config.yaml policy.hujson; do
+            yq ".data.\"$file\"" "$RUNNER_TEMP/configmap.yaml" >"$RUNNER_TEMP/headscale/$file"
+          done
+          docker run --rm --tmpfs /var/lib/headscale --tmpfs /var/run/headscale \
+            -v "$RUNNER_TEMP/headscale:/etc/headscale:ro" --entrypoint /ko-app/headscale \
+            "$(yq '.image.repository + ":" + .image.tag' "$chart/values.yaml")" \
+            policy check --bypass-grpc-and-access-database-directly --force \
+            --file /etc/headscale/policy.hujson

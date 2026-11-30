@@ -46,8 +46,8 @@ hs users list
 hs preauthkeys create --tags tag:ci-debug --ephemeral --expiration 15m
 ```
 
-A policy change is checked by the tests (below): state what it must allow and
-refuse in [`tests/policy-tests.json`](tests/policy-tests.json).
+CI checks that the policy file is valid (`headscale policy check`). What it
+allows and refuses is not tested automatically.
 
 ## CI nodes
 
@@ -77,12 +77,8 @@ retries and does not affect headscale itself.
 
 **Upgrading it.** Read the diff between the two tags, then update `sts.version`,
 `commit`, `goVersion` (`go version -m <release binary>`) and `sha256` (the
-release's `SHA256SUMS`). `tests/test_sts_provenance.py` fails unless those
-binaries are what that source builds.
-
-## Tests
-
-`mise run test-headscale`, also run by CI: see [`tests/README.md`](tests/README.md).
+release's `SHA256SUMS`). Nothing rebuilds the binaries to check they come from
+that source: do it by hand if in doubt.
 
 ## Availability and data
 
