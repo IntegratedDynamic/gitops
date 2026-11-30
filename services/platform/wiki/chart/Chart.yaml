@@ -1,0 +1,19 @@
+apiVersion: v2
+name: wiki
+description: >-
+  Wiki.js 3, the platform's documentation wiki (docs.staging.scalepack.fr):
+  the upstream chart with its bundled PostgreSQL, scaled to zero when idle by
+  KEDA (charts/cold-start). Its Secret lives in the sibling `secret` chart, its
+  HTTPRoute in `gateway`, its volume restore in `restore`. See ../README.md.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: wiki
+    version: 3.7.0
+    repository: "oci://ghcr.io/requarks/charts"
+  - name: cold-start
+    alias: coldStart
+    version: 0.1.0
+    repository: "file://../../../../charts/cold-start"
+    condition: coldStart.enabled

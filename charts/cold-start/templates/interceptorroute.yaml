@@ -35,6 +35,11 @@ spec:
       targetValue: {{ .Values.requestRate.targetValue }}
       window: {{ .Values.requestRate.window }}
       granularity: {{ .Values.requestRate.granularity }}
+    {{- with .Values.concurrency.targetValue }}
+    # Next to the rate, never instead of it (see values.yaml `concurrency`).
+    concurrency:
+      targetValue: {{ . }}
+    {{- end }}
   {{- if .Values.placeholder.enabled }}
   coldStart:
     placeholder:

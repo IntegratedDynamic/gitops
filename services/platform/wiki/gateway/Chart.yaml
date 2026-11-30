@@ -1,0 +1,9 @@
+apiVersion: v2
+name: wiki-gateway
+description: >-
+  HTTPRoute-only chart exposing the wiki at docs.staging.scalepack.fr on the
+  shared gateway -- same split-out pattern as services/platform/crossview/gateway.
+  No forward-auth in front: the wiki decides itself what an anonymous visitor
+  may read, and talks OIDC natively to authentik.
+type: application
+version: 0.1.0

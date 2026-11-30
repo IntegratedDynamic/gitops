@@ -1,0 +1,29 @@
+# Exposes the wiki at docs.staging.scalepack.fr via HTTPRoute.
+namespace: wiki
+
+# Service created by the wiki chart (release name "wiki", port 80).
+wiki:
+  serviceName: wiki
+  servicePort: 80
+
+domain: staging.scalepack.fr
+
+# Overridden per-cluster by the infra repo's argocd.tf (var.env_suffix, this
+# app's hostSuffix valueParam in values-networking-resources.yaml). Empty on
+# main's workspace. NOTE ../chart/values-scaleway.yaml's coldStart.hostname is
+# NOT suffix-aware (same limit as crossview).
+hostSuffix: ""
+
+gateway:
+  hostPrefix: docs
+  gatewayName: scaleway-gateway
+  gatewayNamespace: gateway
+
+# Route through the KEDA HTTP add-on's interceptor (scale to zero, see
+# ../chart/values-scaleway.yaml's coldStart -- keep both flags in step).
+coldStart:
+  enabled: true
+  interceptor:
+    service: keda-add-ons-http-interceptor-proxy
+    namespace: keda
+    port: 8080

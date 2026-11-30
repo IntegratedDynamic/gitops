@@ -9,6 +9,9 @@ metadata:
 spec:
   pollingInterval: 15
   cooldownPeriod: {{ .Values.scaledownPeriod }}
+  {{- with .Values.initialCooldownPeriod }}
+  initialCooldownPeriod: {{ . }}
+  {{- end }}
   minReplicaCount: {{ .Values.minReplicas }}
   maxReplicaCount: {{ .Values.maxReplicas }}
   scaleTargetRef:
