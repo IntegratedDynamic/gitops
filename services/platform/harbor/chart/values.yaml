@@ -1,0 +1,88 @@
+# Name of the Secret materialized by services/platform/harbor/secret. Every
+# `existingSecret` below points at it; the upstream chart only fixes the KEY
+# names inside it.
+credentialsSecretName: harbor-credentials
+
+# PostgreSQL (templates/postgres.yaml). The host is a value of the harbor
+# dependency (harbor.database.external.host), so moving to CloudNativePG or a
+# managed database later is a values change.
+postgres:
+  enabled: true
+  image: postgres:16
+  user: harbor
+  database: registry
+  storage: 5Gi
+  maxConnections: 200
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+
+# The token-signing certificate (templates/token-cert.yaml). Without it the
+# upstream chart generates a new one at EVERY render, which Argo CD sees as a
+# permanent diff and which would make core and registry disagree.
+tokenCert:
+  secretName: harbor-token-cert
+
+# Everything below nests under `harbor:` (the upstream chart is this wrapper's
+# dependency; helm only exposes a subchart the values under its own name).
+harbor:
+  # TLS is terminated by the platform gateway (services/platform/harbor/gateway).
+  expose:
+    type: clusterIP
+    tls:
+      enabled: false
+    clusterIP:
+      name: harbor
+  externalURL: https://harbor.staging.scalepack.fr
+
+  # Image blobs and manifests: Object Storage, so they outlive the cluster.
+  persistence:
+    enabled: true
+    imageChartStorage:
+      type: s3
+      s3:
+        existingSecret: harbor-credentials
+        region: fr-par
+        regionendpoint: https://s3.fr-par.scw.cloud
+        bucket: registry-harbor-dev-id
+        v4auth: true
+        secure: true
+
+  existingSecretAdminPassword: harbor-credentials
+  existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+  existingSecretSecretKey: harbor-credentials
+
+  core:
+    existingSecret: harbor-credentials
+    existingXsrfSecret: harbor-credentials
+    # tls.crt/tls.key signing the registry tokens: the cert-manager Certificate
+    # of templates/token-cert.yaml.
+    secretName: harbor-token-cert
+    # First-guess sizing: replace with measured values from `kubectl top`.
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {memory: 768Mi}
+  jobservice:
+    existingSecret: harbor-credentials
+  registry:
+    existingSecret: harbor-credentials
+    credentials:
+      existingSecret: harbor-credentials
+
+  database:
+    type: external
+    external:
+      host: harbor-postgres
+      port: "5432"
+      username: harbor
+      coreDatabase: registry
+      existingSecret: harbor-credentials
+      sslmode: disable
+    maxIdleConns: 50
+    maxOpenConns: 100
+
+  # Not for the first increment: vulnerability scanning needs a volume and ~1 GiB.
+  trivy:
+    enabled: false
+  metrics:
+    enabled: false

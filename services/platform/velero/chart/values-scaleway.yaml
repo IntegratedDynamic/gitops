@@ -240,6 +240,26 @@ velero:
           matchLabels:
             app.kubernetes.io/name: headscale
 
+    # CSI VolumeSnapshot of Harbor's PostgreSQL volume: projects, users, robots and
+    # the repository/artifact index that makes the image blobs in Object Storage
+    # visible exist only there. Restored on a fresh cluster by
+    # services/platform/harbor/restore, inside harbor-apps. Same period and TTL as
+    # authentik-data (see above). Crash-consistent: Postgres replays its WAL. An image
+    # pushed after the last snapshot is missing from the restored index (its blobs
+    # stay in S3 as orphans): push it again.
+    harbor-data:
+      schedule: "10 */4 * * *"
+      template:
+        ttl: "1440h" # 60 days
+        storageLocation: default
+        includedNamespaces:
+          - harbor
+        includedResources:
+          - persistentvolumeclaims
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: harbor-postgres
+
   # Chart ships resources: {} by default (its own commented-out example
   # suggests 500m/128Mi request, 1000m/512Mi limit — scaled down here
   # since this instance's backup scope is a handful of Secrets, not

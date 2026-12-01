@@ -1,0 +1,17 @@
+apiVersion: v2
+name: harbor
+description: >-
+  Thin wrapper around the upstream goharbor/harbor chart (the platform's
+  container registry) plus the PostgreSQL it needs and the certificate it signs
+  its pull tokens with. The image blobs are in Object Storage (the harbor
+  bucket); the database is the only volume, snapshotted by Velero and restored
+  by services/platform/harbor/restore. Configuration (OIDC login, projects,
+  robot accounts) is NOT here: it is Terraform, applied by a Crossplane
+  Workspace.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: harbor
+    version: 1.19.4
+    repository: https://helm.goharbor.io

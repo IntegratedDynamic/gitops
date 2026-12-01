@@ -1,0 +1,17 @@
+# Everything under `restore:` is the generic chart's values
+# (charts/velero-pvc-restore/values.yaml documents each one).
+restore:
+  # false = start on an empty database. The S3 blobs would then be orphans no
+  # one references: every image has to be pushed again. Deliberate fresh start only.
+  enabled: true
+
+  # The `harbor-data` entry of services/platform/velero/chart/values-scaleway.yaml
+  # (the velero chart prefixes schedule names with `velero-`).
+  scheduleName: velero-harbor-data
+
+  pvcs:
+    - data-harbor-postgres-0
+
+  selectorLabel:
+    key: app.kubernetes.io/name
+    value: harbor-postgres
