@@ -1,0 +1,32 @@
+# Watches the Kubernetes Events of the Jobs in the argocd namespace: the infra
+# repo's Terraform creates `wait-all-domains-healthy` there (platform-apps-dag), a
+# Job that completes once every platform domain is Synced+Healthy. The Sensor
+# cluster-deployed picks that Job's own Events.
+# ADD only: the Job controller records each of them once. afterStart: the Job can
+# only finish after this pipeline is itself healthy (crossplane-apps is one of the
+# domains it waits for), so a restart never replays an old result to Slack.
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: cluster-deployed
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  eventBusName: default
+  template:
+    serviceAccountName: workspace-events-eventsource
+    container:
+      resources:
+        requests: {cpu: 10m, memory: 32Mi}
+        limits: {memory: 96Mi}
+  resource:
+    events:
+      namespace: {{ .Values.deployed.namespace }}
+      group: ""
+      version: v1
+      resource: events
+      eventTypes:
+        - ADD
+      filter:
+        afterStart: true
