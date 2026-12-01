@@ -1,0 +1,7 @@
+apiVersion: v2
+name: harbor-gateway
+description: >-
+  Exposes Harbor at harbor.<domain> on the shared gateway, with no request
+  deadline so large image layers can be pushed.
+type: application
+version: 0.1.0
