@@ -77,6 +77,13 @@ spec:
           namespace: {{ .Values.namespace }}
           name: {{ .Values.authentikOidc.secretName }}
           key: client-secrets
+      # SSH private key of the RAC endpoint to service-claude-remote
+      # (externalsecret-authentik-claude-ssh.yaml).
+      - name: TF_VAR_claude_ssh_private_key
+        secretKeyRef:
+          namespace: {{ .Values.namespace }}
+          name: {{ .Values.authentikClaudeSsh.secretName }}
+          key: private-key
       - name: TF_VAR_github_client_id
         secretKeyRef:
           namespace: {{ .Values.namespace }}
