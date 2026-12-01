@@ -70,6 +70,7 @@ authentikOidc:
     grafana: grafana-client-secret
     crossview: crossview-client-secret
     openbao: openbao-client-secret
+    harbor: harbor-client-secret
 
 # Per-cluster hostname suffix, overridden by the infra repo's argocd.tf
 # (var.env_suffix) through platform-apps' hostSuffix valueParam. Empty on the
