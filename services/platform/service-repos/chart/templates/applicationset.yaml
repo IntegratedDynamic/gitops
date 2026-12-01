@@ -31,7 +31,9 @@ spec:
     spec:
       project: services
       source:
-        repoURL: {{ `'{{ .url }}'` }}
+        # NOT `.url`: the SCM provider returns the SSH URL (git@github.com:...), which the
+        # `services` AppProject (https sources only) refuses. Built from the org and name.
+        repoURL: {{ `'https://github.com/{{ .organization }}/{{ .repository }}.git'` }}
         targetRevision: {{ `'{{ .branch }}'` }}
         path: {{ .Values.github.chartPath }}
       destination:
