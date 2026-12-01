@@ -1,0 +1,8 @@
+apiVersion: v2
+name: service-repos
+description: >-
+  Deploys every repository of the GitHub org named `service-*`: an ArgoCD
+  ApplicationSet (SCM provider generator) plus the AppProject that fences what
+  those repositories may create.
+type: application
+version: 0.1.0

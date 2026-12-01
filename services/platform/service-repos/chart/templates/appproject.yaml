@@ -1,0 +1,17 @@
+# What a service-* repository is allowed to do, whoever can push to it:
+# deploy only from service-* repos of this org, only into service-* namespaces,
+# and create no cluster-scoped object except its own Namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: services
+  namespace: argocd
+spec:
+  description: Applications deployed from the org's service-* repositories
+  sourceRepos:
+    - https://github.com/{{ .Values.github.organization }}/{{ .Values.namespacePrefix }}*
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: {{ .Values.namespacePrefix }}*
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}

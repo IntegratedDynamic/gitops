@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: service-repos
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - scmProvider:
+        requeueAfterSeconds: {{ .Values.github.requeueAfterSeconds }}
+        github:
+          organization: {{ .Values.github.organization }}
+          allBranches: false
+          {{- with .Values.github.tokenSecret }}
+          tokenRef:
+            secretName: {{ . }}
+            key: token
+          {{- end }}
+        filters:
+          - repositoryMatch: {{ .Values.github.repositoryMatch | quote }}
+            branchMatch: {{ printf "^%s$" .Values.github.branch | quote }}
+            pathsExist: [{{ .Values.github.chartPath }}/Chart.yaml]
+  template:
+    metadata:
+      # Application = namespace = release name = repository name.
+      name: {{ `'{{ .repository }}'` }}
+      namespace: argocd
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: services
+      source:
+        repoURL: {{ `'{{ .url }}'` }}
+        targetRevision: {{ `'{{ .branch }}'` }}
+        path: {{ .Values.github.chartPath }}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: {{ `'{{ .repository }}'` }}
+      syncPolicy:
+        automated: {prune: true, selfHeal: true}
+        syncOptions: [CreateNamespace=true]
