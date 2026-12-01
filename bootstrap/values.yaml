@@ -41,6 +41,10 @@ repoURL: https://github.com/IntegratedDynamic/gitops.git
 scalewayApps:
   # ── wave 8 ────────────────────────────────────────────────────────────
   - {name: demo, namespace: demo, chartPath: services/products/demo/chart, valueFile: values-scaleway.yaml, wave: "8", syncWaveLabelPaths: ['syncWave']}
+  # ── wave 9: every GitHub repo of the org named service-* (ApplicationSet,
+  # services/platform/service-repos): a new service is a new repo, nothing to
+  # edit here.
+  - {name: service-repos, namespace: argocd, chartPath: services/platform/service-repos/chart, valueFile: values-scaleway.yaml, wave: "9"}
   # ── wave 9: personal apps ─────────────────────────────────────────────
   # Entry point of the SEPARATE public repo nbrieussel/homelab-apps (its own
   # app-of-apps: Firefly III, ...), kept out of this repo so personal and

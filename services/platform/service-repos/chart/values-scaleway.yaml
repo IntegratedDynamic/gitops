@@ -1,0 +1,15 @@
+github:
+  organization: IntegratedDynamic
+  # Only repositories whose name matches this are deployed.
+  repositoryMatch: "^service-"
+  # Only the default branch is tracked, and only if it holds a chart here.
+  branch: main
+  chartPath: chart
+  # Optional Secret (key `token`) with a read-only GitHub token. The org's
+  # repositories are public, so none is needed; without one the GitHub API
+  # allows 60 calls/hour, which a handful of repos fits at this interval.
+  tokenSecret: ""
+  requeueAfterSeconds: 600
+
+# Every service lives in the namespace named like its repository.
+namespacePrefix: service-
