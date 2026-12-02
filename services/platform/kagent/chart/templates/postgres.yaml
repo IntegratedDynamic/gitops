@@ -22,7 +22,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "0"
 spec:
   # 0: the generator runs once; a refresh would change the password under a running database.
-  refreshInterval: 0
+  refreshInterval: "0"
   target:
     name: kagent-postgres-auth
     creationPolicy: Owner
