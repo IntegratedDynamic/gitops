@@ -2,5 +2,8 @@ dependencies:
 - name: kagent
   repository: oci://ghcr.io/kagent-dev/kagent/helm
   version: 1.0.1
-digest: sha256:c4754906d4d04af810e7ca9e82d832ebe25cb22ac5addb47118cc9c434a5c2e1
-generated: "2026-12-03T00:40:45.585015+01:00"
+- name: kagent-crds
+  repository: oci://ghcr.io/kagent-dev/kagent/helm
+  version: 1.0.1
+digest: sha256:2d1b7ea668b920467a95723d54fff4760d8042bba269d3d3ffe53c8cbd78cc67
+generated: "2026-12-03T00:44:19.964662+01:00"

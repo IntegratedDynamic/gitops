@@ -11,3 +11,7 @@ dependencies:
   - name: kagent
     version: 1.0.1
     repository: "oci://ghcr.io/kagent-dev/kagent/helm"
+  # CRDs ship in their own chart (the kagent chart renders none).
+  - name: kagent-crds
+    version: 1.0.1
+    repository: "oci://ghcr.io/kagent-dev/kagent/helm"
