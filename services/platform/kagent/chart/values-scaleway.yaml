@@ -1,0 +1,19 @@
+# Values nest under `kagent:` (our wrapper's dependency name).
+kagent:
+  database:
+    postgres:
+      # Secret made by templates/postgres.yaml (key ownerConnectionString / readWriteConnectionString).
+      ownerConnectionStringSecretRef:
+        name: kagent-postgres-auth
+        key: ownerConnectionString
+      readWriteConnectionStringSecretRef:
+        name: kagent-postgres-auth
+        key: readWriteConnectionString
+
+postgres:
+  image: postgres:17-alpine
+  storage: 5Gi
+  # Single small replica for the PoC: this is not an HA database.
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
