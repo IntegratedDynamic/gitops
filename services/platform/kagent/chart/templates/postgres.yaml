@@ -7,7 +7,7 @@ kind: Password
 metadata:
   name: kagent-postgres-password
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   length: 40
   digits: 6
@@ -19,7 +19,7 @@ kind: ExternalSecret
 metadata:
   name: kagent-postgres-auth
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   # 0: the generator runs once; a refresh would change the password under a running database.
   refreshInterval: "0"
@@ -43,7 +43,7 @@ kind: ConfigMap
 metadata:
   name: kagent-postgres-init
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 data:
   init.sh: |
     #!/bin/sh
@@ -59,7 +59,7 @@ kind: Service
 metadata:
   name: kagent-postgres
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   clusterIP: None
   selector:
@@ -74,7 +74,7 @@ kind: StatefulSet
 metadata:
   name: kagent-postgres
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   serviceName: kagent-postgres
   replicas: 1
