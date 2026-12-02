@@ -142,7 +142,8 @@ velero:
     # remote-control state and the SSH host key. Nothing else holds them: the
     # login has to be redone by hand if this volume is lost. Restore is not
     # wired yet. Same period and TTL as the other PVC schedules, 20 minutes
-    # after harbor-data so they do not contend.
+    # after harbor-data so they do not contend. No labelSelector: the PVC does
+    # not inherit the pod's labels, and the namespace only holds this one.
     claude-remote-data:
       schedule: "20 */4 * * *"
       template:
@@ -152,9 +153,6 @@ velero:
           - service-claude-remote
         includedResources:
           - persistentvolumeclaims
-        labelSelector:
-          matchLabels:
-            app.kubernetes.io/name: claude-remote
     cert-secrets:
       schedule: "0 * * * *"
       template:
