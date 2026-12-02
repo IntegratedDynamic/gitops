@@ -137,6 +137,24 @@ velero:
           s3ForcePathStyle: "true"
 
   schedules:
+    # CSI VolumeSnapshot of the claude-remote pod's home volume: the Claude
+    # subscription login (~/.claude/.credentials.json, ~/.claude.json), the
+    # remote-control state and the SSH host key. Nothing else holds them: the
+    # login has to be redone by hand if this volume is lost. Restore is not
+    # wired yet. Same period and TTL as the other PVC schedules, 20 minutes
+    # after harbor-data so they do not contend.
+    claude-remote-data:
+      schedule: "20 */4 * * *"
+      template:
+        ttl: "1440h" # 60 days
+        storageLocation: default
+        includedNamespaces:
+          - service-claude-remote
+        includedResources:
+          - persistentvolumeclaims
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: claude-remote
     cert-secrets:
       schedule: "0 * * * *"
       template:
