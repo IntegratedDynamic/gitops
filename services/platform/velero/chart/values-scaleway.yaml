@@ -137,124 +137,21 @@ velero:
           s3ForcePathStyle: "true"
 
   schedules:
-    # CSI VolumeSnapshot of the claude-remote pod's home volume: the Claude
-    # subscription login (~/.claude/.credentials.json, ~/.claude.json), the
-    # remote-control state and the SSH host key. Nothing else holds them: the
-    # login has to be redone by hand if this volume is lost. Restore is not
-    # wired yet. Same period and TTL as the other PVC schedules, 20 minutes
-    # after harbor-data so they do not contend. No labelSelector: the PVC does
-    # not inherit the pod's labels, and the namespace only holds this one.
-    claude-remote-data:
+    # CSI VolumeSnapshots of the PVCs of every service-* namespace (one per
+    # service repo deployed by services/platform/service-repos). Today that is
+    # service-claude-remote's home volume: the Claude subscription login and the
+    # remote-control state, which nothing else keeps. Glob, so a new service
+    # gets covered without touching this file. Same period and TTL as the other
+    # PVC schedules, 20 minutes after harbor-data so they do not contend.
+    service-data:
       schedule: "20 */4 * * *"
       template:
         ttl: "1440h" # 60 days
         storageLocation: default
         includedNamespaces:
-          - service-claude-remote
+          - "service-*"
         includedResources:
           - persistentvolumeclaims
-    cert-secrets:
-      schedule: "0 * * * *"
-      template:
-        ttl: "336h" # 14 days, matches openbao's own snapshot retention
-        storageLocation: default
-        includedNamespaces:
-          - cert-manager
-          - gateway
-        includedResources:
-          - secrets
-
-    # CSI VolumeSnapshot backup of Grafana's own PVC — see this file's
-    # header comment. labelSelector (not just includedNamespaces) is what
-    # keeps this off Prometheus's separate PVC in the same `monitoring`
-    # namespace: only the pod carrying app.kubernetes.io/name=grafana is
-    # ever in scope — CSI eligibility is per-PVC (via the PVC's
-    # StorageClass driver + templates/volumesnapshotclass.yaml), so scoping
-    # by the Grafana pod's own label is still what keeps Prometheus's PVC
-    # out, same as it did for the old file-system backup. Offset 15 minutes
-    # from cert-secrets purely so the two don't contend for the same
-    # minute.
-    grafana-data:
-      schedule: "15 * * * *"
-      template:
-        ttl: "336h" # matches cert-secrets' retention
-        storageLocation: default
-        includedNamespaces:
-          - monitoring
-        labelSelector:
-          matchLabels:
-            app.kubernetes.io/name: grafana
-
-    # CSI VolumeSnapshot backup of authentik's Postgres PVC: users, group
-    # membership, passkeys and GitHub links live ONLY there (the groups, apps,
-    # providers and flows are Terraform, 14-sso/managed, and come back by
-    # themselves). Without this a cluster `down` deletes the volume (the
-    # StorageClass reclaims with Delete) and every passkey with it. Restored on a
-    # fresh cluster by services/platform/authentik/restore, inside sso-apps.
-    # labelSelector keeps it to the one PVC (the secrets are not backed up here:
-    # authentik's SECRET_KEY and DB password are in OpenBao, whose own hourly raft
-    # snapshot carries them -- the restored database needs those exact values).
-    # Offset 30 minutes from the two schedules above.
-    #
-    # Every 4 hours and kept 60 days, not hourly and kept 14 like the others: the
-    # number of versions kept is TTL / period (360 here, 336 for 14 days hourly), and
-    # what we want is for the LATEST snapshot to survive a cluster that stays down
-    # longer than the history we keep. Velero has no "keep at least the last one": a
-    # backup past its TTL is deleted as soon as a Velero comes up, possibly before
-    # authentik-restore reads it, so the TTL itself has to be long. Native Velero
-    # only, no job managing the lifecycle. The cost is a snapshot up to 4 hours old
-    # (a passkey added in the last 4 hours before a `down` is lost).
-    # 60 days and not more: the Velero bucket moves objects to GLACIER after 90 days
-    # (03-storage/scaleway, lifecycle rule `velero-retention`), where a backup cannot
-    # be restored directly; per-bucket `cold_storage_enabled = false` lifts that cap.
-    # Only backups taken from now on get this TTL, existing ones keep their 14 days.
-    authentik-data:
-      schedule: "30 */4 * * *"
-      template:
-        ttl: "1440h" # 60 days
-        storageLocation: default
-        includedNamespaces:
-          - authentik
-        labelSelector:
-          matchLabels:
-            app.kubernetes.io/name: authentik-postgres
-
-    # CSI VolumeSnapshots of Firefly III's two volumes (the PostgreSQL data and the
-    # app's uploads), real instance only: `includedNamespaces` keeps it off the
-    # `firefly-pr-<N>` preview namespaces, `includedResources` off the Secrets and
-    # everything else in the namespace (APP_KEY and the DB password are in OpenBao,
-    # whose hourly raft snapshot carries them: the restored database needs them).
-    # Restored on a fresh cluster before Firefly starts, by the homelab-apps bootstrap
-    # (charts/velero-pvc-restore). Same period and TTL as authentik-data, for the same
-    # reasons (see above); 15 minutes after it so they do not contend.
-    firefly-data:
-      schedule: "45 */4 * * *"
-      template:
-        ttl: "1440h" # 60 days
-        storageLocation: default
-        includedNamespaces:
-          - firefly-iii
-        includedResources:
-          - persistentvolumeclaims
-
-    # CSI VolumeSnapshot of headscale's data volume: its SQLite database (users,
-    # registered nodes) and the server's private keys exist nowhere else, and
-    # losing the keys makes every client register again. Restored on a fresh
-    # cluster by services/platform/headscale/restore, inside headscale-apps. Same
-    # period and TTL as authentik-data, for the same reasons (see above). The
-    # snapshot is crash-consistent, which SQLite in WAL mode recovers from.
-    headscale-data:
-      schedule: "50 */4 * * *"
-      template:
-        ttl: "1440h" # 60 days
-        storageLocation: default
-        includedNamespaces:
-          - headscale
-        includedResources:
-          - persistentvolumeclaims
-        labelSelector:
-          matchLabels:
-            app.kubernetes.io/name: headscale
 
     # CSI VolumeSnapshot of Harbor's PostgreSQL volume: projects, users, robots and
     # the repository/artifact index that makes the image blobs in Object Storage
