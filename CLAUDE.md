@@ -87,3 +87,13 @@ kubectl --context minikube apply --dry-run=client -f services/platform/openbao/a
 1. `services/<bucket>/<name>/values-staging.yaml` for each chart that needs overrides
 2. `services/<bucket>/<name>/applications/staging/` for every service that should run there (vendor and/or app files)
 3. `bootstrap/templates/staging.yaml` guarded by `{{- if eq .Values.env "staging" }}`, creating that env's `services-vendor-staging` Application and `services-app-staging` ApplicationSet — copy `bootstrap/templates/local.yaml` and adjust the env name
+
+
+## Remote sessions and roles
+
+- This repo is merged by a human only. Remote `service-claude-remote` sessions may open PRs
+  here when a task needs it, but they never merge, approve, or push to `main`.
+- Remote sessions run on the cluster, and get their configuration from the
+  `service-claude-remote` repo. They do not have write access to the cluster, and
+  they must not read or print secret values.
+- Secrets go in through this repo (Terraform or Terragrunt), never pasted into a PR or a message.
