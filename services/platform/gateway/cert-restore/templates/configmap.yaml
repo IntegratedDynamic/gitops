@@ -53,9 +53,20 @@ data:
       # TAKEN (status.startTimestamp). Named explicitly: Velero's own
       # `scheduleName` picks among whatever is visible at that instant. Listed into
       # a variable first: a failed call must stop here, not read as "no backup".
+      # Only backups taken BEFORE this cluster existed. This cluster's own Velero
+      # (installed with its BackupStorageLocation) starts taking scheduled backups
+      # of what is here: one taken before this restore holds none of the data and
+      # is the newest, so picking it restores nothing and, for the certificate,
+      # orders a new one (Let's Encrypt: 5 identical a week). A backup of an
+      # earlier cluster necessarily started before this one's location was created.
+      CLUSTER_FROM=$(kubectl get backupstoragelocation default -n velero -o jsonpath='{.metadata.creationTimestamp}')
+      if [ -z "${CLUSTER_FROM}" ]; then
+        echo "ERROR: cannot read when this cluster's backup location was created."
+        exit 1
+      fi
       LIST=$(kubectl get backups.velero.io -n velero -l "velero.io/schedule-name=${SCHEDULE_NAME}" \
         -o jsonpath='{range .items[?(@.status.phase=="Completed")]}{.status.startTimestamp}{" "}{.metadata.name}{" "}{.status.csiVolumeSnapshotsCompleted}{"\n"}{end}')
-      BACKUP=$(echo "${LIST}" | sort | tail -1 | cut -d' ' -f2)
+      BACKUP=$(echo "${LIST}" | awk -v before="${CLUSTER_FROM}" '$1 < before { print $1, $2 }' | sort | tail -1 | cut -d' ' -f2)
       if [ -z "${BACKUP}" ]; then
         echo "No backup of schedule ${SCHEDULE_NAME} to restore (the bucket was synced) — leaving cert-manager/gateway empty for a fresh issuance."
         exit 0
