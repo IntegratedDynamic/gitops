@@ -1,0 +1,13 @@
+apiVersion: v2
+name: kagent
+description: >-
+  Wrapper chart for the kagent agent platform (vendor kagent-dev/kagent 1.0.1) plus the
+  PostgreSQL it requires (kagent 1.x has no SQLite option). Managed as an Application by
+  infrastructure's 10-cluster/platform-apps (values-kagent.yaml).
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: kagent
+    version: 1.0.1
+    repository: "oci://ghcr.io/kagent-dev/kagent/helm"
