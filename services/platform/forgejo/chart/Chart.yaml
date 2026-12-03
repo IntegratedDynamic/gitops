@@ -1,0 +1,13 @@
+apiVersion: v2
+name: forgejo
+description: >-
+  Wrapper for the self-hosted Forgejo forge (official chart 17.3.3, application 15.0.12) with
+  its own PostgreSQL, a generated admin account and an HTTPRoute on the shared gateway.
+  Registered as an Application by infrastructure's 10-cluster/platform-apps (values-forgejo.yaml).
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: forgejo
+    version: 17.3.3
+    repository: "oci://code.forgejo.org/forgejo-helm"
