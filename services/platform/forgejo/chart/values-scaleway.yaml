@@ -1,16 +1,18 @@
 # Values nest under `forgejo:` (our wrapper's dependency name).
+# Human access goes through authentik's forward-auth (charts/sso-guard, below).
+# Git over HTTP and the API are exempt (see templates/httproute-machine.yaml).
+auth:
+  enabled: true
+  hostname: git.staging.scalepack.fr
+
 forgejo:
   persistence:
     enabled: true
     size: 10Gi
+  # The HTTPRoute is ours (templates/httproute.yaml): the upstream one would be
+  # named after the release and could not carry the SecurityPolicy.
   httpRoute:
-    enabled: true
-    parentRefs:
-      - name: scaleway-gateway
-        namespace: gateway
-        sectionName: https
-    hostnames:
-      - git.staging.scalepack.fr
+    enabled: false
   ingress:
     enabled: false
   gitea:

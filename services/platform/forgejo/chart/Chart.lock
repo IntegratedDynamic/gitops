@@ -2,5 +2,8 @@ dependencies:
 - name: forgejo
   repository: oci://code.forgejo.org/forgejo-helm
   version: 17.3.3
-digest: sha256:eb5d6fff754e4d031d9d5de063128527903b29172cc07e1aa1c0027ca486ae20
-generated: "2026-12-03T01:09:19.012673+01:00"
+- name: sso-guard
+  repository: file://../../../../charts/sso-guard
+  version: 0.2.0
+digest: sha256:7717361cb63fa6cf11bafa070770b576cc6de93b47a0b3f72c2373a1c15b2eaf
+generated: "2026-12-03T13:54:20.081845+01:00"
