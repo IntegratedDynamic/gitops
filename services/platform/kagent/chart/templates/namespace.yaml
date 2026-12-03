@@ -1,0 +1,12 @@
+# Substrate v1.0.0 admits API clients only from namespaces carrying this label
+# (NetworkPolicies of ate-system).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Release.Namespace }}
+  labels:
+    ate.dev/api-access: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+    # Never delete the namespace (and the database volume with it) on a prune.
+    argocd.argoproj.io/sync-options: Prune=false

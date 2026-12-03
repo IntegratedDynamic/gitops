@@ -9,6 +9,17 @@ kagent:
       readWriteConnectionStringSecretRef:
         name: kagent-postgres-auth
         key: readWriteConnectionString
+  # Agent Substrate (services/platform/substrate) runs the agents. The controller
+  # proves its identity to it with a Pod Certificate, and trusts its ServiceDNS CA.
+  controller:
+    substrateClientCertificate:
+      enabled: true
+  # The workers agents run on (gVisor sandboxes). One is enough for a PoC.
+  substrateWorkerPool:
+    create: true
+    replicas: 1
+    workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
+    sandboxClass: gvisor
 
 postgres:
   image: postgres:17-alpine

@@ -1,0 +1,11 @@
+substrate:
+  # atelet is its own release (../atelet), as upstream asks for new installs.
+  atelet:
+    enabled: false
+  ateApi:
+    authorization:
+      # Who may drive the API: kagent's controller identity. The chart's default
+      # (its own ate-client ServiceAccount) is replaced, not extended.
+      bootstrapOwners:
+        - spiffe://cluster.local/ns/kagent/sa/kagent-platform-controller
+        - spiffe://cluster.local/ns/ate-system/sa/ate-client

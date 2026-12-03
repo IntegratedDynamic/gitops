@@ -1,0 +1,19 @@
+# The Substrate release everything here must match (kagent 1.0.1 pins it).
+substrate:
+  repository: https://github.com/kagent-dev/substrate.git
+  version: v1.0.0
+
+setup:
+  # go.mod of that release asks for Go 1.27.
+  image: golang:1.27
+  # Compiling ate-setup from source is the memory and CPU peak.
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "2", memory: 3Gi}
+
+postgres:
+  image: postgres:17-alpine
+  storage: 5Gi
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
