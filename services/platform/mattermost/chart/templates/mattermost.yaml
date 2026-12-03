@@ -40,7 +40,7 @@ spec:
       containers:
         - name: mattermost
           image: {{ .Values.mattermost.image | quote }}
-          args: ["server"]
+          command: ["mattermost", "server"]
           env:
             - name: MM_SQLSETTINGS_DRIVERNAME
               value: postgres
