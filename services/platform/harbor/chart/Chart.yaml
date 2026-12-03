@@ -7,7 +7,7 @@ description: >-
   bucket); the database is the only volume, snapshotted by Velero and restored
   by services/platform/harbor/restore. Configuration (OIDC login, projects,
   robot accounts) is NOT here: it is Terraform, applied by a Crossplane
-  Workspace.
+  Workspace. The OIDC login is set here, by a PostSync Job (templates/oidc.yaml).
 type: application
 version: 0.1.0
 
