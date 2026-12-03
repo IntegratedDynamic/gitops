@@ -16,3 +16,10 @@ gateway:
   hostPrefix: harbor
   gatewayName: scaleway-gateway
   gatewayNamespace: gateway
+
+# Human access (the UI) goes through authentik's forward-auth (charts/sso-guard).
+# The hostname is static here: on an ephemeral cluster (hostSuffix set) it must be
+# changed by hand, the subchart does not see hostSuffix.
+auth:
+  enabled: true
+  hostname: harbor.staging.scalepack.fr

@@ -18,3 +18,9 @@ postgres:
 
 route:
   host: chat.staging.scalepack.fr
+
+# Human access (the web UI and login) goes through authentik's forward-auth
+# (charts/sso-guard). The API, websockets and webhooks are exempt (httproute-machine.yaml).
+auth:
+  enabled: true
+  hostname: chat.staging.scalepack.fr

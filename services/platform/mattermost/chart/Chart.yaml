@@ -7,3 +7,10 @@ description: >-
   Registered as an Application by infrastructure's 10-cluster/platform-apps (values-mattermost.yaml).
 type: application
 version: 0.1.0
+
+dependencies:
+  - name: sso-guard
+    alias: auth
+    version: 0.2.0
+    repository: "file://../../../../charts/sso-guard"
+    condition: auth.enabled
