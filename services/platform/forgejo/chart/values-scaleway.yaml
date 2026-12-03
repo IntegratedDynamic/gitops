@@ -27,6 +27,12 @@ forgejo:
         existingSecret: forgejo-oidc
         autoDiscoverUrl: https://sso.staging.scalepack.fr/application/o/forgejo/.well-known/openid-configuration
         scopes: "openid email profile"
+        # Owners of the GitHub mirrors: members of the authentik group platform-admins
+        # become owners of the github-mirror organization's owners team, at each login
+        # (infrastructure forgejo/managed). The claim is `groups` (authentik's profile scope).
+        groupClaimName: groups
+        groupTeamMap: '{"platform-admins": {"github-mirror": ["owners"]}}'
+        groupTeamMapRemoval: true
     metrics:
       enabled: true
       serviceMonitor:
