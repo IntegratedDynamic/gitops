@@ -11,3 +11,8 @@ dependencies:
   - name: forgejo
     version: 17.3.3
     repository: "oci://code.forgejo.org/forgejo-helm"
+  - name: sso-guard
+    alias: auth
+    version: 0.2.0
+    repository: "file://../../../../charts/sso-guard"
+    condition: auth.enabled
