@@ -31,7 +31,7 @@ forgejo:
         # become owners of the github-mirror organization's owners team, at each login
         # (infrastructure forgejo/managed). The claim is `groups` (authentik's profile scope).
         groupClaimName: groups
-        groupTeamMap: '{"platform-admins": {"github-mirror": ["owners"]}}'
+        groupTeamMap: '{"platform-admins": {"github-mirror": ["Owners"]}}'
         groupTeamMapRemoval: true
         # Site administrators of Forgejo: members of platform-admins (same claim).
         adminGroup: platform-admins
