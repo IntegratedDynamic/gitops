@@ -120,9 +120,14 @@ spec:
             name: mattermost-postgres-init
             defaultMode: 0755
   volumeClaimTemplates:
-    - metadata:
+    # apiVersion, kind and volumeMode are the API server's defaults: written out so
+    # that ArgoCD sees no drift.
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
         name: data
       spec:
+        volumeMode: Filesystem
         accessModes: [ReadWriteOnce]
         resources:
           requests:

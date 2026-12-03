@@ -1,0 +1,13 @@
+# Everything under `restore:` is the generic chart's values
+# (charts/velero-pvc-restore/values.yaml documents each one).
+restore:
+  # false = no volume is brought back; the service's pod then waits for one.
+  enabled: true
+
+  # The `service-data` entry of services/platform/velero/chart/values-scaleway.yaml
+  # (the velero chart prefixes schedule names with `velero-`).
+  scheduleName: velero-service-data
+
+  # persistence.existingClaim of the service-claude-remote repository's chart.
+  pvcs:
+    - home-service-claude-remote-0

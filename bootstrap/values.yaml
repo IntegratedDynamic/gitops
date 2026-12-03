@@ -45,6 +45,11 @@ scalewayApps:
   # services/platform/service-repos): a new service is a new repo, nothing to
   # edit here.
   - {name: service-repos, namespace: argocd, chartPath: services/platform/service-repos/chart, valueFile: values-scaleway.yaml, wave: "9"}
+  # Puts service-claude-remote's home volume back from the latest Velero snapshot
+  # (schedule service-data): that chart uses an existingClaim and never creates it.
+  # No ordering with service-repos needed: its pod stays Pending until the volume
+  # exists. A volume that is already there is never touched.
+  - {name: service-claude-remote-restore, namespace: service-claude-remote, chartPath: services/platform/service-repos/restore, valueFile: values.yaml, wave: "9"}
   # ── wave 9: personal apps ─────────────────────────────────────────────
   # Entry point of the SEPARATE public repo nbrieussel/homelab-apps (its own
   # app-of-apps: Firefly III, ...), kept out of this repo so personal and

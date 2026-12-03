@@ -7,9 +7,11 @@ github:
   chartPath: chart
   # Optional Secret (key `token`) with a read-only GitHub token. The org's
   # repositories are public, so none is needed; without one the GitHub API
-  # allows 60 calls/hour, which a handful of repos fits at this interval.
+  # allows 60 calls/hour for the whole cluster, Firefly's preview generator
+  # (homelab-apps) included. At 600 s the quota ran out (2026-12-03); half an
+  # hour to notice a new repository is fine.
   tokenSecret: ""
-  requeueAfterSeconds: 600
+  requeueAfterSeconds: 1800
 
 # Every service lives in the namespace named like its repository.
 namespacePrefix: service-

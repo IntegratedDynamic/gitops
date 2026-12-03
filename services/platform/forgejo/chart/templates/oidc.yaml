@@ -21,6 +21,7 @@ spec:
     deletionPolicy: Retain
     template:
       engineVersion: v2
+      mergePolicy: Replace
       data:
         key: forgejo
         secret: "{{ `{{ .secret }}` }}"
@@ -29,3 +30,7 @@ spec:
       remoteRef:
         key: apps/authentik/oidc-clients
         property: forgejo-client-secret
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        nullBytePolicy: Ignore

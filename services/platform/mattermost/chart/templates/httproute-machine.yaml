@@ -7,7 +7,9 @@ metadata:
   name: {{ .Release.Name }}-machine
 spec:
   parentRefs:
-    - name: scaleway-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: scaleway-gateway
       namespace: gateway
       sectionName: https
   hostnames:
@@ -24,5 +26,8 @@ spec:
             type: PathPrefix
             value: /plugins/
       backendRefs:
-        - name: mattermost
+        - group: ""
+          kind: Service
+          name: mattermost
           port: 8065
+          weight: 1
