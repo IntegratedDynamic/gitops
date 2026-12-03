@@ -53,6 +53,17 @@ data:
     CREATE ROLE kagent_readwrite LOGIN PASSWORD '${PGAPP_PASSWORD}';
     CREATE DATABASE kagent OWNER kagent_owner;
     SQL
+    # kagent 1.x runs with search_path=kagent and refuses to start if that schema
+    # is not there. Same schema and grants as upstream's postgressetup/setup.sql.
+    psql -v ON_ERROR_STOP=1 --username postgres --dbname kagent <<SQL
+    CREATE SCHEMA kagent AUTHORIZATION kagent_owner;
+    REVOKE ALL ON SCHEMA kagent FROM PUBLIC;
+    GRANT USAGE ON SCHEMA kagent TO kagent_readwrite;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO kagent_readwrite;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT EXECUTE ON ROUTINES TO kagent_readwrite;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT USAGE ON TYPES TO kagent_readwrite;
+    SQL
 ---
 apiVersion: v1
 kind: Service
@@ -125,9 +136,14 @@ spec:
             name: kagent-postgres-init
             defaultMode: 0755
   volumeClaimTemplates:
-    - metadata:
+    # apiVersion, kind and volumeMode are the API server's defaults: written out so
+    # that ArgoCD sees no drift.
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
         name: data
       spec:
+        volumeMode: Filesystem
         accessModes: [ReadWriteOnce]
         resources:
           requests:

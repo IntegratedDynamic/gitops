@@ -1,0 +1,16 @@
+apiVersion: v2
+name: service-claude-remote-restore
+description: >-
+  Restores service-claude-remote's home volume (the Claude subscription login, the
+  remote-control state, the SSH host key) from the latest Velero CSI snapshot of
+  the `service-data` schedule on a fresh cluster. Its chart is deployed with an
+  existingClaim, so it never creates the volume: without this its pod stays
+  Pending. A thin wrapper: the logic is charts/velero-pvc-restore.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: velero-pvc-restore
+    alias: restore
+    version: 0.1.0
+    repository: "file://../../../../charts/velero-pvc-restore"

@@ -25,6 +25,10 @@ spec:
       remoteRef:
         key: apps/authentik/oidc-clients
         property: harbor-client-secret
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        nullBytePolicy: Ignore
 ---
 apiVersion: batch/v1
 kind: Job

@@ -106,6 +106,8 @@ workspaces:
     entrypoint: modules/12-monitoring/grafana/managed
     grafanaUrl: http://grafana-wake.monitoring.svc:8080/
   # The GitHub -> Forgejo pull mirrors (infrastructure forgejo/managed, svalabs provider).
+  # Its state lives in this cluster (kubernetes backend, namespace crossplane-system)
+  # and so dies with the Forgejo it describes, which a cluster `down` deletes.
   forgejoManaged:
     externalName: forgejo-managed-dev
     entrypoint: modules/forgejo/managed

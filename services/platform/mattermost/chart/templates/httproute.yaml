@@ -9,7 +9,9 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
 spec:
   parentRefs:
-    - name: scaleway-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: scaleway-gateway
       namespace: gateway
       sectionName: https
   hostnames:
@@ -20,5 +22,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: mattermost
+        - group: ""
+          kind: Service
+          name: mattermost
           port: 8065
+          weight: 1
