@@ -1,0 +1,45 @@
+# Values nest under `forgejo:` (our wrapper's dependency name).
+forgejo:
+  persistence:
+    enabled: true
+    size: 10Gi
+  httpRoute:
+    enabled: true
+    parentRefs:
+      - name: scaleway-gateway
+        namespace: gateway
+        sectionName: https
+    hostnames:
+      - git.staging.scalepack.fr
+  ingress:
+    enabled: false
+  gitea:
+    admin:
+      existingSecret: forgejo-admin
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    additionalConfigFromEnvs:
+      - name: FORGEJO__database__PASSWD
+        valueFrom:
+          secretKeyRef:
+            name: forgejo-postgres-auth
+            key: password
+    config:
+      server:
+        DOMAIN: git.staging.scalepack.fr
+        ROOT_URL: https://git.staging.scalepack.fr/
+      database:
+        DB_TYPE: postgres
+        HOST: forgejo-postgres:5432
+        NAME: forgejo
+        USER: forgejo
+        SSL_MODE: disable
+
+postgres:
+  image: postgres:17-alpine
+  storage: 5Gi
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}

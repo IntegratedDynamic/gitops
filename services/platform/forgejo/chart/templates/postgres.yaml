@@ -1,0 +1,164 @@
+# Forgejo's database. One generated password (ESO Password generator, created once in the
+# cluster: no OpenBao, nothing to inject by hand). The Forgejo chart reads it from
+# forgejo-postgres-auth through FORGEJO__database__PASSWD.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: forgejo-postgres-password
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  length: 40
+  digits: 6
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: forgejo-postgres-auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: "0"
+  target:
+    name: forgejo-postgres-auth
+    creationPolicy: Owner
+    template:
+      data:
+        password: "{{ `{{ .password }}` }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: forgejo-postgres-password
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: forgejo-admin-password
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  length: 32
+  digits: 6
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: forgejo-admin
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: "0"
+  target:
+    name: forgejo-admin
+    creationPolicy: Owner
+    template:
+      data:
+        username: forgejo-admin
+        email: admin@staging.scalepack.fr
+        password: "{{ `{{ .password }}` }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: forgejo-admin-password
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forgejo-postgres-init
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  init.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 --username postgres --dbname postgres <<SQL
+    CREATE ROLE forgejo LOGIN PASSWORD '${PGAPP_PASSWORD}';
+    CREATE DATABASE forgejo OWNER forgejo;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgejo-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: forgejo-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: forgejo-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: forgejo-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: forgejo-postgres
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image | quote }}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: forgejo-postgres-auth, key: password}}
+            - name: PGAPP_PASSWORD
+              valueFrom: {secretKeyRef: {name: forgejo-postgres-auth, key: password}}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+              name: postgres
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres"]}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.postgres.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: init
+          configMap:
+            name: forgejo-postgres-init
+            defaultMode: 0755
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
