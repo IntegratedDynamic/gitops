@@ -1,0 +1,6 @@
+dependencies:
+- name: sso-guard
+  repository: file://../../../../charts/sso-guard
+  version: 0.2.0
+digest: sha256:8538fe5c5b4afbb5def4129ba54216991d5ca223f01e9d88ae004c7c0cedb321
+generated: "2026-12-03T14:24:57.009481+01:00"
