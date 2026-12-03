@@ -1,0 +1,23 @@
+# Public route on the shared gateway (https listener). Backend: the Service of the Mattermost
+# subchart, named from the release (mattermost-platform), port 8065.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mattermost
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  parentRefs:
+    - name: scaleway-gateway
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - {{ .Values.route.host | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Release.Name }}-mattermost-team-edition
+          port: 8065
