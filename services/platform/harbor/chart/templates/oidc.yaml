@@ -1,0 +1,79 @@
+# Harbor's OIDC login through authentik (client `harbor`, 14-sso/managed/env).
+# The Harbor chart has no OIDC setting: Harbor keeps it in its own configuration,
+# set through its API. This PostSync Job sets it after each sync, idempotently:
+# it PUTs the auth mode, and the chart's own admin keeps working as break-glass.
+#
+# The client secret comes from kv/apps/authentik/oidc-clients (harbor-client-secret,
+# owned by 11-secrets/openbao/managed) through the cluster-wide `openbao` store.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: harbor-oidc
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: harbor-oidc
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: client-secret
+      remoteRef:
+        key: apps/authentik/oidc-clients
+        property: harbor-client-secret
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: harbor-oidc-configure
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: configure
+          image: curlimages/curl:8.11.1
+          env:
+            - name: HARBOR_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-credentials
+                  key: HARBOR_ADMIN_PASSWORD
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-oidc
+                  key: client-secret
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              API=http://harbor-core.harbor.svc:80/api/v2.0/configurations
+              BODY=$(cat <<JSON
+              {"auth_mode":"oidc_auth","oidc_name":"authentik","oidc_endpoint":"https://sso.staging.scalepack.fr/application/o/harbor/","oidc_client_id":"harbor","oidc_client_secret":"${OIDC_CLIENT_SECRET}","oidc_scope":"openid,profile,email","oidc_auto_onboard":true,"oidc_user_claim":"preferred_username","oidc_verify_cert":true}
+              JSON
+              )
+              for i in $(seq 1 60); do
+                if curl -sf -o /dev/null "http://harbor-core.harbor.svc:80/api/v2.0/systeminfo"; then break; fi
+                sleep 5
+              done
+              curl -sfS -u "admin:${HARBOR_ADMIN_PASSWORD}" -H 'Content-Type: application/json' -X PUT -d "$BODY" "$API"
+              echo "harbor OIDC configured"
