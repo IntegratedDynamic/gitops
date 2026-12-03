@@ -62,3 +62,28 @@ postgres:
   resources:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {cpu: 500m, memory: 512Mi}
+
+# GitHub -> Forgejo mirror (templates/mirror.yaml). A CronJob clones each repo from
+# GitHub over SSH, with a READ-ONLY machine account's key, and pushes all refs to the
+# Forgejo repo of the same name. Forgejo copies are never written to by hand. A new
+# GitHub repo goes in `repos`, with its visibility (a private one stays private here).
+mirror:
+  owner: mirror-bot
+  githubOrg: IntegratedDynamic
+  schedule: "17 * * * *"
+  repos:
+    - {name: gitops, private: false}
+    - {name: infrastructure, private: false}
+    - {name: roadmap, private: true}
+    - {name: service-claude-worker, private: false}
+    - {name: claude-stuff, private: false}
+    - {name: service-claude-remote, private: false}
+    - {name: website, private: true}
+    - {name: orchestration, private: true}
+    - {name: admin, private: false}
+    - {name: NicolasSettings, private: false}
+  # GitHub's published SSH host keys (api.github.com/meta), pinned: no trust-on-first-use.
+  knownHosts: |
+      github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+      github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+      github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
