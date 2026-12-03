@@ -1,0 +1,6 @@
+dependencies:
+- name: substrate-podcert
+  repository: oci://ghcr.io/kagent-dev/substrate/helm
+  version: 1.0.0
+digest: sha256:1f4431f1fcf6e66d988cde46133b4152d4adb882813c9ebad5524b435a152d3f
+generated: "2026-12-03T20:52:11.999113+01:00"

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: substrate-atelet
+description: >-
+  Wrapper: atelet, Substrate's node DaemonSet. Installed and upgraded before the control plane.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: substrate-atelet
+    version: 1.0.0
+    repository: "oci://ghcr.io/kagent-dev/substrate/helm"

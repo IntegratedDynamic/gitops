@@ -1,0 +1,8 @@
+apiVersion: v2
+name: substrate-prereqs
+description: >-
+  What Agent Substrate's charts expect and do not create: its certificate
+  authorities and API authentication config (upstream's own ate-setup, run as a
+  Job), its PostgreSQL and the snapshot store credentials.
+type: application
+version: 0.1.0

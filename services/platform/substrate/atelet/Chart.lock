@@ -1,0 +1,6 @@
+dependencies:
+- name: substrate-atelet
+  repository: oci://ghcr.io/kagent-dev/substrate/helm
+  version: 1.0.0
+digest: sha256:627ccca7420310ddff7601f6f1abd455adb908c0e9b9a2b447887473f12ee113
+generated: "2026-12-03T20:52:15.609032+01:00"

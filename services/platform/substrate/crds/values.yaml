@@ -1,0 +1,2 @@
+# Defaults of the upstream chart. Values nest under the dependency name.
+substrate-crds: {}

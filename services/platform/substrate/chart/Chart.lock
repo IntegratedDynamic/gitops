@@ -1,0 +1,6 @@
+dependencies:
+- name: substrate
+  repository: oci://ghcr.io/kagent-dev/substrate/helm
+  version: 1.0.0
+digest: sha256:3e83cc82934c5a8dae9cb17ca1da2b4eb40c35d520295e435bc363a1cbd5b018
+generated: "2026-12-03T20:52:19.221129+01:00"
