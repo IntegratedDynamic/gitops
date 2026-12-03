@@ -2,8 +2,13 @@
 mattermost-team-edition:
   mysql:
     enabled: false
+  # externalDB.enabled skips the chart's init-mysql container (it waits for a MySQL that does not
+  # exist here). The real datasource is MM_SQLSETTINGS_DATASOURCE below, from our secret; the env
+  # var takes precedence over the chart's own dbsecret, whose value is unused.
   externalDB:
-    enabled: false
+    enabled: true
+    externalDriverType: postgres
+    externalConnectionString: "unused-see-MM_SQLSETTINGS_DATASOURCE"
   persistence:
     data:
       enabled: true
