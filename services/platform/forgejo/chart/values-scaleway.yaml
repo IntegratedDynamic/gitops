@@ -16,6 +16,15 @@ forgejo:
   gitea:
     admin:
       existingSecret: forgejo-admin
+    # Login through authentik (OpenID Connect). The local admin stays as a
+    # break-glass login. A new Forgejo account is created at first login; the
+    # authentik group binding decides who may reach the app at all.
+    oauth:
+      - name: authentik
+        provider: openidConnect
+        existingSecret: forgejo-oidc
+        autoDiscoverUrl: https://sso.staging.scalepack.fr/application/o/forgejo/.well-known/openid-configuration
+        scopes: "openid email profile"
     metrics:
       enabled: true
       serviceMonitor:
@@ -30,6 +39,9 @@ forgejo:
       server:
         DOMAIN: git.staging.scalepack.fr
         ROOT_URL: https://git.staging.scalepack.fr/
+      oauth2_client:
+        ENABLE_AUTO_REGISTRATION: true
+        ACCOUNT_LINKING: login
       database:
         DB_TYPE: postgres
         HOST: forgejo-postgres:5432
