@@ -33,6 +33,8 @@ forgejo:
         groupClaimName: groups
         groupTeamMap: '{"platform-admins": {"github-mirror": ["owners"]}}'
         groupTeamMapRemoval: true
+        # Site administrators of Forgejo: members of platform-admins (same claim).
+        adminGroup: platform-admins
     metrics:
       enabled: true
       serviceMonitor:
