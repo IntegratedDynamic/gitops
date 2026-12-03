@@ -1,6 +1,0 @@
-dependencies:
-- name: mattermost-team-edition
-  repository: https://helm.mattermost.com
-  version: 6.6.113
-digest: sha256:48adc2ed914a1e2be9387b2e5c8852cd2e43fb322b08d46d0262a35500c76b5f
-generated: "2026-12-03T01:15:31.534643+01:00"

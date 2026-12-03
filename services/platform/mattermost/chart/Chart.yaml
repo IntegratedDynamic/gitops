@@ -1,13 +1,9 @@
 apiVersion: v2
 name: mattermost
 description: >-
-  Wrapper for Mattermost Team Edition (official chart 6.6.113, application 12.1.1) with its own
-  PostgreSQL, the connection string generated in-cluster, and an HTTPRoute on the shared gateway.
+  Mattermost Team Edition 12.1.1 (own Deployment, not the vendor chart: its image does not start the
+  server by default) with its own PostgreSQL, the datasource generated in-cluster, and an HTTPRoute on the
+  shared gateway.
   Registered as an Application by infrastructure's 10-cluster/platform-apps (values-mattermost.yaml).
 type: application
 version: 0.1.0
-
-dependencies:
-  - name: mattermost-team-edition
-    version: 6.6.113
-    repository: "https://helm.mattermost.com"

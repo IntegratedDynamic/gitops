@@ -1,28 +1,13 @@
-# Values nest under `mattermost-team-edition:` (our wrapper's dependency name).
-mattermost-team-edition:
-  mysql:
-    enabled: false
-  # externalDB.enabled skips the chart's init-mysql container (it waits for a MySQL that does not
-  # exist here). The real datasource is MM_SQLSETTINGS_DATASOURCE below, from our secret; the env
-  # var takes precedence over the chart's own dbsecret, whose value is unused.
-  externalDB:
-    enabled: true
-    externalDriverType: postgres
-    externalConnectionString: "unused-see-MM_SQLSETTINGS_DATASOURCE"
+# Mattermost Team Edition 12.1.1. The Deployment is ours (templates/mattermost.yaml): the vendor
+# chart did not start the server (the image has no default command).
+mattermost:
+  image: mattermost/mattermost-team-edition:12.1.1
+  siteUrl: https://chat.staging.scalepack.fr
   persistence:
-    data:
-      enabled: true
-      size: 10Gi
-  extraEnvVars:
-    - name: MM_SQLSETTINGS_DRIVERNAME
-      value: postgres
-    - name: MM_SQLSETTINGS_DATASOURCE
-      valueFrom:
-        secretKeyRef:
-          name: mattermost-postgres-auth
-          key: datasource
-    - name: MM_SERVICESETTINGS_SITEURL
-      value: https://chat.staging.scalepack.fr
+    size: 10Gi
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {cpu: "1", memory: 2Gi}
 
 postgres:
   image: postgres:17-alpine
