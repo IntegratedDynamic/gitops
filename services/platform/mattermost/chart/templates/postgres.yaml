@@ -1,0 +1,129 @@
+# Mattermost's database. One generated password (ESO Password generator, created once in the
+# cluster: no OpenBao). The secret mattermost-postgres-auth holds the Mattermost datasource.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: mattermost-postgres-password
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  length: 40
+  digits: 6
+  symbols: 0
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mattermost-postgres-auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: "0"
+  target:
+    name: mattermost-postgres-auth
+    creationPolicy: Owner
+    template:
+      data:
+        password: "{{ `{{ .password }}` }}"
+        datasource: "postgres://mattermost:{{ `{{ .password }}` }}@mattermost-postgres:5432/mattermost?sslmode=disable&connect_timeout=10"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: mattermost-postgres-password
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mattermost-postgres-init
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  init.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 --username postgres --dbname postgres <<SQL
+    CREATE ROLE mattermost LOGIN PASSWORD '${PGAPP_PASSWORD}';
+    CREATE DATABASE mattermost OWNER mattermost;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mattermost-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: mattermost-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mattermost-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: mattermost-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mattermost-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mattermost-postgres
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image | quote }}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: mattermost-postgres-auth, key: password}}
+            - name: PGAPP_PASSWORD
+              valueFrom: {secretKeyRef: {name: mattermost-postgres-auth, key: password}}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+              name: postgres
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres"]}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.postgres.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: init
+          configMap:
+            name: mattermost-postgres-init
+            defaultMode: 0755
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
