@@ -1,0 +1,43 @@
+# infrastructure forgejo/managed: the GitHub -> Forgejo pull mirrors (svalabs Forgejo
+# provider). Same shape as workspace-authentik-managed.yaml. The forgejo-admin password
+# is read from the chart's own Secret (namespace forgejo, key password); the GitHub
+# token from forgejo-mirror-github. Both must exist before this Workspace (wave 3).
+apiVersion: opentofu.upbound.io/v1beta1
+kind: Workspace
+metadata:
+  name: forgejo-managed
+  finalizers:
+    - finalizer.managedresource.crossplane.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    crossplane.io/external-name: {{ .Values.workspaces.forgejoManaged.externalName }}
+spec:
+  deletionPolicy: Orphan
+  managementPolicies: ["Observe", "Create", "Update"]
+  forProvider:
+    enableTofuCLILogging: true
+    source: Remote
+    module: git::{{ .Values.infraRepo }}?ref={{ .Values.gitRef }}
+    entrypoint: {{ .Values.workspaces.forgejoManaged.entrypoint }}
+    remotePullPolicy: Always
+    planArgs:
+      - -var-file=env/{{ .Values.workspaces.forgejoManaged.externalName }}.tfvars
+    applyArgs:
+      - -var-file=env/{{ .Values.workspaces.forgejoManaged.externalName }}.tfvars
+    env:
+      {{- include "crossplane-config.stateCredentialsEnv" . | nindent 6 }}
+      - name: TF_VAR_forgejo_url
+        value: {{ .Values.workspaces.forgejoManaged.forgejoUrl | quote }}
+      - name: TF_VAR_forgejo_admin_password
+        secretKeyRef:
+          namespace: forgejo
+          name: forgejo-admin
+          key: password
+      - name: TF_VAR_github_token
+        secretKeyRef:
+          namespace: {{ .Values.namespace }}
+          name: {{ .Values.forgejoMirrorGithub.secretName }}
+          key: token
+  providerConfigRef:
+    name: default
