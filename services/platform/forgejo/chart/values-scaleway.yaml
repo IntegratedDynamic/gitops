@@ -41,6 +41,11 @@ forgejo:
       server:
         DOMAIN: git.staging.scalepack.fr
         ROOT_URL: https://git.staging.scalepack.fr/
+      # No public sign-up button: accounts come from authentik (OIDC auto-registration
+      # below). DISABLE_REGISTRATION stays off, since it would also block the first
+      # OIDC login of each user.
+      service:
+        SHOW_REGISTRATION_BUTTON: false
       oauth2_client:
         ENABLE_AUTO_REGISTRATION: true
         ACCOUNT_LINKING: login
