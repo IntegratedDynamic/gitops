@@ -116,6 +116,9 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: substrate-postgres
+        # Substrate's NetworkPolicies deny all ingress in ate-system, and admit
+        # ate-api-server only to pods labeled app=postgres.
+        app: postgres
     spec:
       securityContext:
         runAsNonRoot: true
