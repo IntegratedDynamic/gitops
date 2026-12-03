@@ -90,7 +90,7 @@ hostSuffix: ""
 workspaces:
   openbaoManaged:
     externalName: 11-secrets-openbao-managed-dev
-    entrypoint: 11-secrets/openbao/managed
+    entrypoint: modules/11-secrets/openbao/managed
     vaultAddress: http://openbao.openbao.svc:8200/
     # infra#115 follow-up (2026-09-30): this Workspace pod IS the
     # provider-opentofu ServiceAccount (crossplane-system) that
@@ -103,17 +103,17 @@ workspaces:
     vaultAuthMethod: kubernetes
   grafanaManaged:
     externalName: 12-monitoring-grafana-managed-dev
-    entrypoint: 12-monitoring/grafana/managed
+    entrypoint: modules/12-monitoring/grafana/managed
     grafanaUrl: http://grafana-wake.monitoring.svc:8080/
   # The GitHub -> Forgejo pull mirrors (infrastructure forgejo/managed, svalabs provider).
   forgejoManaged:
     externalName: forgejo-managed-dev
-    entrypoint: forgejo/managed
+    entrypoint: modules/forgejo/managed
     # In-cluster Service of the forgejo chart (release forgejo-platform renamed forgejo).
     forgejoUrl: http://forgejo-http.forgejo.svc:3000
   authentikManaged:
     externalName: 14-sso-managed-dev
-    entrypoint: 14-sso/managed
+    entrypoint: modules/14-sso/managed
     # In-cluster Service of the authentik chart (release "authentik", port 80):
     # the Workspace pod runs in the cluster, so no public route/DNS involved.
     authentikUrl: http://authentik-server.authentik.svc:80
