@@ -31,11 +31,8 @@ wildcardCertSecretName: staging-scalepack-fr-wildcard-tls
 # cached an HSTS policy from a real cert, and every native-OIDC app's
 # server-side calls to auth.staging.scalepack.fr (token exchange, userinfo)
 # failing TLS verification -- those pods don't trust the staging CA.
-# (argo-workflows' own server-side calls route around this entirely via
-# Dex's in-cluster Service instead of this cert -- see
-# services/platform/argo-workflows/chart's server.sso.issuer -- but
-# every *other* native-OIDC app, and any interactive browser login,
-# still goes through this cert.) A full cluster rebuild still wipes
+# (Every native-OIDC app, and any interactive browser login, goes
+# through this cert.) A full cluster rebuild still wipes
 # staging-scalepack-fr-wildcard-tls and forces a new ACME order each time
 # (services/platform/gateway/cert-restore exists specifically to avoid
 # that by restoring the previous cert from backup instead) -- if a burst
