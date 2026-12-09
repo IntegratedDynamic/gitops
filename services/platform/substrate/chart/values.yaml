@@ -6,6 +6,11 @@ substrate:
   preview:
     - GoldenEgressPolicy
     - PerTemplateSnapshotLocation
+  # Who may reach actors through the router (mTLS client identities). Empty denies all
+  # ingress: kagent's controller sends every agent message this way.
+  atenetRouter:
+    ingressAllowedSPIFFEIDs:
+      - spiffe://cluster.local/ns/kagent/sa/kagent-platform-controller
   # atelet is its own release (../atelet), as upstream asks for new installs.
   atelet:
     enabled: false
