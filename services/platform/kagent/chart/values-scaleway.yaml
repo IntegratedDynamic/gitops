@@ -9,6 +9,18 @@ kagent:
       readWriteConnectionStringSecretRef:
         name: kagent-postgres-auth
         key: readWriteConnectionString
+  # The default model: OpenRouter's Auto Router picks the model that fits each prompt
+  # (openrouter/auto). OpenRouter speaks the OpenAI API, hence provider OpenAI with
+  # its base URL. The key is the Secret made by templates/openrouter.yaml.
+  providers:
+    default: openAI
+    openAI:
+      provider: OpenAI
+      model: openrouter/auto
+      apiKeySecretRef: kagent-openai
+      apiKeySecretKey: OPENAI_API_KEY
+      config:
+        baseUrl: https://openrouter.ai/api/v1
   # Agent Substrate (services/platform/substrate) runs the agents. The controller
   # proves its identity to it with a Pod Certificate, and trusts its ServiceDNS CA.
   controller:
