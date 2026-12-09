@@ -15,21 +15,20 @@ infraRepo: https://github.com/IntegratedDynamic/infrastructure.git
 
 # ── ESO: the Secrets the Workspaces read as env vars ─────────────────────
 # Every KV entry is Terraform-managed in the infra repo
-# (11-secrets/openbao/managed/main.tf — the argo_workflows_* KV resources
+# (11-secrets/openbao/managed/main.tf — the crossplane_* KV resources
 # for state creds + openbao-managed tfvars; random_password.grafana_admin_password
 # → vault_kv_secret_v2.grafana_admin for the Grafana admin credential).
 # OpenBao stays the source of truth; no credential value lives in this repo.
-# The apps/argo-workflows/ KV prefix of the two first is historical (Argo
-# Workflows is gone). grafana-admin was added when 12-monitoring/grafana/bootstrap was collapsed and
+# grafana-admin was added when 12-monitoring/grafana/bootstrap was collapsed and
 # grafana-managed switched to admin basic-auth.
 clusterSecretStoreName: openbao
 refreshInterval: 1h
 
 stateCredentials:
-  openbaoPath: apps/argo-workflows/scaleway-state-credentials
+  openbaoPath: apps/crossplane/scaleway-state-credentials
   secretName: crossplane-scaleway-state-credentials
 openbaoManagedTfvars:
-  openbaoPath: apps/argo-workflows/openbao-managed-tfvars
+  openbaoPath: apps/crossplane/openbao-managed-tfvars
   secretName: crossplane-openbao-managed-tfvars
 grafanaAdmin:
   openbaoPath: apps/grafana/admin
