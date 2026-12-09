@@ -17,8 +17,8 @@ kagent:
     openAI:
       provider: OpenAI
       model: openrouter/auto
-      apiKeySecretRef: kagent-openai
-      apiKeySecretKey: OPENAI_API_KEY
+      apiKeySecretRef: kagent-openrouter
+      apiKeySecretKey: OPENROUTER_API_KEY
       config:
         baseUrl: https://openrouter.ai/api/v1
   # Agent Substrate (services/platform/substrate) runs the agents. The controller
