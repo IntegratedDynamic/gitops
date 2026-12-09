@@ -1,0 +1,20 @@
+# First agent of the PoC: no tools, it only answers. It proves the whole chain
+# (UI/API -> controller -> Substrate worker in a gVisor sandbox -> OpenRouter).
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: hello
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      description: A first agent with no tools, to check the platform end to end.
+      modelConfig:
+        name: default-model-config
+      systemPrompt: |
+        You are a test agent on a Kubernetes platform. Answer briefly, in the
+        language of the question. When asked who you are, say you are the
+        "hello" agent running on kagent and Agent Substrate.
