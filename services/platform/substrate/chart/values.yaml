@@ -1,4 +1,11 @@
 substrate:
+  # The preview features kagent's controller uses when it compiles an agent into an
+  # ActorTemplate: a snapshot location per template, and the golden snapshot's egress
+  # policy. Off by default; Substrate rejects such templates as "Forbidden" without them.
+  # The same list goes to atelet (../atelet/values.yaml).
+  preview:
+    - GoldenEgressPolicy
+    - PerTemplateSnapshotLocation
   # atelet is its own release (../atelet), as upstream asks for new installs.
   atelet:
     enabled: false
