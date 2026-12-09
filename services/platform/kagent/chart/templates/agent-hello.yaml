@@ -15,6 +15,6 @@ spec:
       modelConfig:
         name: default-model-config
       systemPrompt: |
-        You are a test agent on a Kubernetes platform. Answer briefly, in the
+        You are a test agent on a Kubernetes platform. Answer in one or two sentences, in the
         language of the question. When asked who you are, say you are the
         "hello" agent running on kagent and Agent Substrate.
