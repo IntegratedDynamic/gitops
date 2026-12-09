@@ -1,0 +1,49 @@
+# The LLM key of the PoC: OpenRouter, read from OpenBao (kv/apps/kagent/openrouter,
+# declared in infrastructure's 11-secrets/openbao/managed, seeded by hand once like the
+# Slack token). The store logs in with this namespace's ServiceAccount and the
+# `kagent` role, whose policy reads that one path and nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-kagent
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao-kagent
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  provider:
+    vault:
+      server: http://openbao.openbao.svc:8200
+      path: kv
+      version: v2
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: kagent
+          serviceAccountRef:
+            name: eso-kagent
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-openai
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao-kagent
+  target:
+    name: kagent-openai
+    creationPolicy: Owner
+  data:
+    - secretKey: OPENAI_API_KEY
+      remoteRef:
+        key: apps/kagent/openrouter
+        property: OPENAI_API_KEY
