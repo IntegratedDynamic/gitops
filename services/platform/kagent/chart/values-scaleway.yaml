@@ -39,6 +39,13 @@ kagent:
   controller:
     substrateClientCertificate:
       enabled: true
+    # Transport-level logs of gRPC-Go, to see why the connection to Substrate's router is
+    # dropped after the TLS handshake. Remove with the debug level above.
+    env:
+      - name: GRPC_GO_LOG_SEVERITY_LEVEL
+        value: info
+      - name: GRPC_GO_LOG_VERBOSITY_LEVEL
+        value: "99"
   # The workers agents run on (gVisor sandboxes). One is enough for a PoC.
   substrateWorkerPool:
     create: true
