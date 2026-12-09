@@ -3,7 +3,7 @@
 # set through its API. This PostSync Job sets it after each sync, idempotently:
 # it PUTs the auth mode, and the chart's own admin keeps working as break-glass.
 #
-# The client secret comes from kv/apps/authentik/oidc-clients (harbor-client-secret,
+# The client secret comes from kv/apps/harbor/oidc-harbor (client-secret,
 # owned by 11-secrets/openbao/managed) through the cluster-wide `openbao` store.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -23,8 +23,8 @@ spec:
   data:
     - secretKey: client-secret
       remoteRef:
-        key: apps/authentik/oidc-clients
-        property: harbor-client-secret
+        key: apps/harbor/oidc-harbor
+        property: client-secret
         conversionStrategy: Default
         decodingStrategy: None
         metadataPolicy: None

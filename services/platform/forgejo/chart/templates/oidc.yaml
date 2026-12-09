@@ -1,7 +1,7 @@
 # Forgejo's OpenID Connect login through authentik (14-sso/managed/env, client
 # `forgejo`). The chart's gitea.oauth reads the client id and secret from the
 # secret named by existingSecret, keys `key` and `secret`. The secret is the
-# same random value authentik holds, read from kv/apps/authentik/oidc-clients
+# same random value authentik holds, read from kv/apps/forgejo/oidc-forgejo
 # (forgejo-client-secret, owned by 11-secrets/openbao/managed) through the
 # cluster-wide `openbao` ClusterSecretStore, like Grafana's.
 apiVersion: external-secrets.io/v1
@@ -28,8 +28,8 @@ spec:
   data:
     - secretKey: secret
       remoteRef:
-        key: apps/authentik/oidc-clients
-        property: forgejo-client-secret
+        key: apps/forgejo/oidc-forgejo
+        property: client-secret
         conversionStrategy: Default
         decodingStrategy: None
         metadataPolicy: None
