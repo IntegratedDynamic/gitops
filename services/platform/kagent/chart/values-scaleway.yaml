@@ -21,6 +21,14 @@ kagent:
       apiKeySecretKey: OPENROUTER_API_KEY
       config:
         baseUrl: https://openrouter.ai/api/v1
+  # The Harness agents point at (spec.harnessRef): the kagent runtime on the worker pool
+  # below. Codex and Claude runtimes need their own keys, so they stay off.
+  harnesses:
+    enabled: true
+    codex:
+      enabled: false
+    claude:
+      enabled: false
   # Agent Substrate (services/platform/substrate) runs the agents. The controller
   # proves its identity to it with a Pod Certificate, and trusts its ServiceDNS CA.
   controller:
