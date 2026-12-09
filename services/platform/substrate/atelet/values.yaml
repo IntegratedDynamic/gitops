@@ -1,4 +1,9 @@
 substrate-atelet:
+  # Same preview gates as ../chart/values.yaml (the API server, controller and atelet
+  # share the list).
+  preview:
+    - GoldenEgressPolicy
+    - PerTemplateSnapshotLocation
   substrateReleaseName: substrate
   objectStore:
     backend: s3
