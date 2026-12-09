@@ -29,23 +29,11 @@ kagent:
       enabled: false
     claude:
       enabled: false
-  # Debug logs while the first agent is brought up: a failed send only says "input was
-  # not accepted" at info level. Back to info once agents run.
-  config:
-    logging:
-      level: debug
   # Agent Substrate (services/platform/substrate) runs the agents. The controller
   # proves its identity to it with a Pod Certificate, and trusts its ServiceDNS CA.
   controller:
     substrateClientCertificate:
       enabled: true
-    # Transport-level logs of gRPC-Go, to see why the connection to Substrate's router is
-    # dropped after the TLS handshake. Remove with the debug level above.
-    env:
-      - name: GRPC_GO_LOG_SEVERITY_LEVEL
-        value: info
-      - name: GRPC_GO_LOG_VERBOSITY_LEVEL
-        value: "99"
   # The workers agents run on (gVisor sandboxes). One is enough for a PoC.
   substrateWorkerPool:
     create: true
