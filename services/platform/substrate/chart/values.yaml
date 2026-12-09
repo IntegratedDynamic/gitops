@@ -11,6 +11,15 @@ substrate:
   atenetRouter:
     ingressAllowedSPIFFEIDs:
       - spiffe://cluster.local/ns/kagent/sa/kagent-platform-controller
+  # Which namespaces' Secrets an actor may have injected into its outbound requests.
+  # kagent's agents are in the atespace `kagent` and their model key (kagent-openrouter)
+  # is a Secret of the namespace `kagent`. Without this, the egress proxy answers 403
+  # ("atespace kagent is not permitted to resolve secrets in namespace kagent").
+  credentialProvider:
+    namespacePolicies:
+      - atespace: kagent
+        allowedNamespaces:
+          - kagent
   # atelet is its own release (../atelet), as upstream asks for new installs.
   atelet:
     enabled: false
