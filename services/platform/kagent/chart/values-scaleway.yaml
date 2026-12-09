@@ -28,3 +28,13 @@ postgres:
   resources:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {cpu: 500m, memory: 512Mi}
+
+route:
+  host: kagent.staging.scalepack.fr
+
+# The UI has no login of its own and can drive every agent: it sits behind
+# authentik's forward-auth (charts/sso-guard). Who may use it is the application
+# `kagent` in infrastructure's 14-sso/managed (platform-admins only).
+auth:
+  enabled: true
+  hostname: kagent.staging.scalepack.fr

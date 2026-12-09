@@ -5,5 +5,8 @@ dependencies:
 - name: kagent-crds
   repository: oci://ghcr.io/kagent-dev/kagent/helm
   version: 1.0.1
-digest: sha256:2d1b7ea668b920467a95723d54fff4760d8042bba269d3d3ffe53c8cbd78cc67
-generated: "2026-12-03T00:44:19.964662+01:00"
+- name: sso-guard
+  repository: file://../../../../charts/sso-guard
+  version: 0.2.0
+digest: sha256:37c1c22dfa11af0afe43654cdfe09e60d5524fa4c7356e1c2b631d9d19d8ec1c
+generated: "2026-12-09T13:20:40.510748+01:00"

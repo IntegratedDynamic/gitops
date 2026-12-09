@@ -15,3 +15,10 @@ dependencies:
   - name: kagent-crds
     version: 1.0.1
     repository: "oci://ghcr.io/kagent-dev/kagent/helm"
+  # Forward-auth in front of the UI: authentik decides who gets in (infrastructure's
+  # 14-sso/managed, application `kagent`).
+  - name: sso-guard
+    alias: auth
+    version: 0.2.0
+    repository: "file://../../../../charts/sso-guard"
+    condition: auth.enabled
