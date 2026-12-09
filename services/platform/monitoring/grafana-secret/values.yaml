@@ -14,11 +14,11 @@ namespace: monitoring
 oidcSecret:
   name: grafana-oidc-client-secret
   clusterSecretStoreName: openbao
-  openbaoPath: apps/authentik/oidc-clients
+  openbaoPath: apps/monitoring/oidc-grafana
 
 # Bootstrap admin identity — see templates/externalsecret-admin.yaml for
 # why this exists despite no human being meant to use it.
 adminSecret:
   name: grafana-admin-credentials
   clusterSecretStoreName: openbao
-  openbaoPath: apps/grafana/admin
+  openbaoPath: apps/monitoring/grafana-admin
