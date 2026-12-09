@@ -31,7 +31,7 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: kagent-openai
+  name: kagent-openrouter
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
@@ -40,10 +40,10 @@ spec:
     kind: SecretStore
     name: openbao-kagent
   target:
-    name: kagent-openai
+    name: kagent-openrouter
     creationPolicy: Owner
   data:
-    - secretKey: OPENAI_API_KEY
+    - secretKey: OPENROUTER_API_KEY
       remoteRef:
         key: apps/kagent/openrouter
-        property: OPENAI_API_KEY
+        property: OPENROUTER_API_KEY
