@@ -151,8 +151,7 @@ spec:
                 # openbao.openbao.svc coredns...` -> NXDOMAIN, `nslookup
                 # openbao.openbao.svc.cluster.local` -> resolves fine) — so
                 # passing $http_host straight to proxy_pass 502'd for any
-                # peer using the short form Argo Workflows itself uses
-                # in-cluster. Normalize it here instead: only the bare short
+                # peer using the short in-cluster form. Normalize it here instead: only the bare short
                 # form (no dot after "svc", so this doesn't touch an
                 # already-qualified *.svc.cluster.local Host) gets
                 # "cluster.local" appended before proxying.

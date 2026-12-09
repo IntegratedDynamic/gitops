@@ -4,8 +4,7 @@ description: >-
   Vendor Crossplane core PLUS the provider-opentofu Provider +
   DeploymentRuntimeConfig + scoped RBAC (templates/provider.yaml), managed
   as an Application by the infrastructure repo's
-  10-cluster/scaleway/platform-apps/values-crossplane.yaml (issue #101 —
-  replaces services/platform/argo-workflows/terraform-apply). Crossplane's
+  10-cluster/scaleway/platform-apps/values-crossplane.yaml (issue #101). Crossplane's
   own reconcile loop drives `tofu apply` for 11-secrets/openbao/managed and
   12-monitoring/grafana/{bootstrap,managed} through the provider-opentofu
   Workspaces declared in the sibling `config` chart — no cron, no clone

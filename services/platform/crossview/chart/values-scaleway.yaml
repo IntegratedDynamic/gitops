@@ -56,8 +56,7 @@ crossview:
         # endpoints below). Only the browser-facing authorization URL goes
         # through the public route; token + userinfo are server-to-server
         # calls dialed in-cluster -- pods can't reliably reach the cluster's
-        # own public route (same hairpin-NAT gap argo-workflows hit, see
-        # services/platform/argo-workflows/chart/values-scaleway.yaml).
+        # own public route (hairpin-NAT gap).
         # authentik (infra repo's 14-sso/managed/oidc.tf, client `crossview`;
         # was Dex): authorize/token/userinfo are shared by every provider.
         issuer: ""

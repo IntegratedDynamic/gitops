@@ -25,7 +25,7 @@ independent top-level Applications, only within one parent's own sync,
 which is exactly why this extraction needed a Terraform-side gate instead
 of just another wave number). Every product-specific `*-gateway`
 HTTPRoute-only chart (`dex-gateway`, `grafana-gateway`,
-`argocd-config-gateway`, `openbao-gateway`, `argo-workflows-gateway`) stays
+`argocd-config-gateway`, `openbao-gateway`) stays
 right here — per-product exposure, not shared routing infrastructure. The
 wave sections below for the extracted apps are kept for their
 still-relevant intra-domain reasoning (now applying inside the infra repo's
@@ -47,11 +47,11 @@ see infra repo's `platform-apps/README.md` for the full reasoning.
 
 **infra#84 follow-up (2026-08-25, migration finished):** every app still
 listed in `values.yaml` after the note above — `dex`, every `*-secret`
-chart (`wireguard-secret`, `dex-secret`, `grafana-secret`,
-`argo-workflows-secret`), `argo-workflows`, `argocd-config-monitoring`,
+chart (`wireguard-secret`, `dex-secret`, `grafana-secret`),
+`argocd-config-monitoring`,
 `grafana`, `wireguard-config`, every remaining `*-gateway` chart
 (`dex-gateway`, `argocd-config-gateway`, `openbao-gateway`,
-`argo-workflows-gateway`, `grafana-gateway`), `argocd-config`, and
+`grafana-gateway`), `argocd-config`, and
 `terraform-apply` (since replaced by `crossplane`, infra#101) — moved to
 the infra repo's `platform-apps/` chart too.
 `demo` is the only app left in this file: everything else in this repo's
@@ -146,7 +146,7 @@ would apply *after* its consumer already tried to start, since `bootstrap`
 now runs after `networking-apps`, not before it. They keep the exact same
 ESO/OpenBao `ExternalSecret` mechanism, unchanged — only which parent
 Application owns them moved. Every other product's own `*-secret` chart
-(dex-secret, grafana-secret, wireguard-secret, argo-workflows-secret) stays
+(dex-secret, grafana-secret, wireguard-secret) stays
 right here, unaffected — those still need ESO/OpenBao, which is now
 guaranteed Healthy even earlier than before (finishes ahead of `bootstrap`
 starting at all, not just ahead of this wave). `thanos-secret`/`loki-secret`/
@@ -183,16 +183,7 @@ self-heals in seconds/minutes if a race still happens, same tradeoff every
 other bundled wave here already accepts, and removes the need for a
 dedicated verify Job per consumer.
 
-## Wave 2 — argo-workflows, kube-prometheus-stack-crds
-
-`argo-workflows` (2026-08-19, moved here 2026-08-20): the workflow-controller
-AND server (`server.enabled`, 2026-08-20) — the server's SSO now dials Dex
-in-cluster (`services/platform/argo-workflows/chart`'s `server.sso.issuer`),
-so this has to sync after wave 1's dex, not share a wave with it.
-terraform-apply (wave 6, needs this wave's CRDs Established before creating
-a CronWorkflow CR — a hard, non-self-healing dependency at the API level,
-same class as kube-prometheus-stack-crds → kube-prometheus-stack) is
-unaffected: wave 2 still comfortably precedes wave 6.
+## Wave 2 — kube-prometheus-stack-crds
 
 **Moved to the infra repo's `platform-apps/values-monitoring.yaml` wave 0
 (infra#84, 2026-08-24)** — along with the rest of monitoring (wave 3 below,
@@ -410,7 +401,7 @@ dependency on the shared Gateway at all — same as wireguard-config now,
 above) — it would ride along in the same wave as its sibling anyway for
 simplicity if enabled; nothing forces it any earlier.
 
-terraform-apply: REMOVED (issue #101). The hand-rolled Argo Workflows
+terraform-apply: REMOVED (issue #101). The hand-rolled
 CronWorkflows that ran `tofu apply` for openbao-managed and grafana-managed
 were replaced by Crossplane + provider-opentofu `Workspace` CRs
 (`services/platform/crossplane`), driven from the infra repo's
@@ -433,11 +424,6 @@ grafana-gateway (monitoring's own HTTPRoute) also stays here — moved
 for where the rest of monitoring went): its real dependency is the shared
 Gateway (now the infra repo's networking-apps domain) + Dex (wave 6) it
 binds to, same as every other *-gateway chart in this wave, not OpenBao/ESO.
-
-argo-workflows-gateway (2026-08-20): same "real dependency is Gateway + Dex
-from wave 6" reasoning as every other *-gateway chart in this wave —
-exposes the Argo Server UI/API enabled in
-`services/platform/argo-workflows/chart`.
 
 ## Wave 8 — products
 
