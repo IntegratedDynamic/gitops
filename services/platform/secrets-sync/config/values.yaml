@@ -27,7 +27,7 @@ github:
   # Clé privée de la GitHub App. Lue dans OpenBao, jamais dans git.
   privateKey:
     # Chemin relatif au mount kv/ (le provider vault préfixe tout seul).
-    openbaoPath: apps/secrets-sync/github/eso-github-app-private-key
+    openbaoPath: apps/github/eso-github-app-private-key
     openbaoKey: privateKey.pem
     # Secret k8s intermédiaire que les SecretStores référencent.
     secretName: github-app-private-key
@@ -41,10 +41,10 @@ github:
 # Le segment `github` isole ce qui est spécifique à ce provider : tout ce qui
 # est propre à la synchro (peu importe la destination) vit sous
 # kv/apps/secrets-sync/, ce qui est propre à GitHub vit sous
-# kv/apps/secrets-sync/github/ — de la place pour un autre provider plus tard
+# kv/apps/github/ — de la place pour un autre provider plus tard
 # (ex. kv/apps/secrets-sync/slack/) sans collision de noms.
 source:
-  openbaoPathPrefix: apps/secrets-sync/github
+  openbaoPathPrefix: apps/github
   refreshInterval: 1h
 
 # Cibles de publication. Une entrée = un secret OpenBao (à
