@@ -15,7 +15,7 @@ clusterSecretStoreName: openbao
 clusterSecretStore:
   baoAddr: http://openbao.openbao.svc:8200
   mountPath: kv
-  role: external-secrets
+  role: apps
 
 github:
   # appID / installationID sont typés int64 dans la CRD : surtout pas de
