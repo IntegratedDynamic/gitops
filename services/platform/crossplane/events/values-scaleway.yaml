@@ -54,6 +54,13 @@ slack:
   secretName: workspace-events-slack
   openbaoPath: apps/workspace-events-slack
 
+# The Job whose Events say the cluster has finished deploying (created by the infra
+# repo's Terraform, platform-apps-dag), and the namespace it lives in. The Sensor
+# cluster-deployed posts to the same Slack channel.
+deployed:
+  namespace: argocd
+  jobName: wait-all-domains-healthy
+
 # Public route: https://hooks<hostSuffix>.<domain>/hooks/workspaces -- the same
 # URL the relay used, so GitHub's webhook config is unchanged.
 domain: staging.scalepack.fr
