@@ -9,7 +9,7 @@ PostgreSQL that kagent 1.x requires.
 - `templates/httproute.yaml` + the `sso-guard` subchart: the UI at `kagent.staging.scalepack.fr`,
   behind authentik's forward-auth. Only `platform-admins` (infrastructure `14-sso/managed`,
   application `kagent`): the UI can drive every agent.
-- `templates/openrouter.yaml`: the model key. `kv/apps/kagent/openrouter` (OpenBao, declared in
+- `templates/openrouter.yaml`: the model key. `kv/apps/openrouter` (OpenBao, declared in
   infrastructure `11-secrets/openbao/managed`, seeded by hand once like the Slack token) becomes the
   Secret `kagent-openrouter` through a namespaced SecretStore. The default model is
   `openrouter/auto` (OpenRouter picks the model per prompt), through the OpenAI-compatible provider.

@@ -43,16 +43,16 @@ clusterSecretStoreName: openbao
 refreshInterval: 1h
 secret:
   name: workspace-events
-  openbaoPath: apps/crossplane-system/workspace-webhook
+  openbaoPath: apps/workspace-webhook
   property: hmac-secret
 
 # Slack messages (HTTP triggers calling chat.postMessage): on each matching push
 # (Sensor workspaces) and on each Workspace apply result (Sensor workspace-applies).
-# The bot must be invited to the channel. Token: OpenBao apps/crossplane-system/workspace-events-slack.
+# The bot must be invited to the channel. Token: OpenBao apps/workspace-events-slack.
 slack:
   channel: "#scalepack-events"
   secretName: workspace-events-slack
-  openbaoPath: apps/crossplane-system/workspace-events-slack
+  openbaoPath: apps/workspace-events-slack
 
 # Public route: https://hooks<hostSuffix>.<domain>/hooks/workspaces -- the same
 # URL the relay used, so GitHub's webhook config is unchanged.

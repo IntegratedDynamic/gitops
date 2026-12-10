@@ -10,7 +10,7 @@ namespace: cert-manager
 clusterSecretStoreName: openbao
 
 openbao:
-  path: apps/cert-manager/scaleway-dns-credentials
+  path: apps/scaleway-dns-credentials
 
 secret:
   name: scaleway-dns-credentials
